@@ -4,13 +4,14 @@ import {
   ArrowRight, 
   CheckCircle2, 
   Camera, 
-  DollarSign, 
+  IndianRupee, 
   Info,
   CalendarCheck,
   ChevronRight
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { formatINR } from '../../lib/pricing/formatINR';
+import { SafeImage } from '../common/SafeImage';
 
 export const ProjectWorkspacePreviewSection: React.FC = () => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ export const ProjectWorkspacePreviewSection: React.FC = () => {
 
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-[#F5F9FF] border-b border-[#E3EAF4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 sm:mb-12 gap-4">
@@ -145,7 +146,7 @@ export const ProjectWorkspacePreviewSection: React.FC = () => {
               {/* Cost & Expense Distribution */}
               <div className="pt-4 border-t border-slate-100">
                 <h4 className="text-sm font-extrabold text-navy-900 mb-3 flex items-center gap-2">
-                  <DollarSign className="w-4 h-4 text-brand-500" />
+                  <IndianRupee className="w-4 h-4 text-brand-500" />
                   <span>Financial Summary</span>
                 </h4>
                 <div className="grid grid-cols-3 gap-2 text-center text-xs">
@@ -182,9 +183,10 @@ export const ProjectWorkspacePreviewSection: React.FC = () => {
                 <div className="grid grid-cols-2 gap-2.5">
                   {activeProj.photos.slice(0, 2).map((photo) => (
                     <div key={photo.id} className="relative rounded-2xl overflow-hidden aspect-[4/3] group border border-slate-200">
-                      <img
+                      <SafeImage
                         src={photo.imageUrl}
                         alt={photo.title}
+                        fallbackText={photo.milestoneTitle}
                         className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />

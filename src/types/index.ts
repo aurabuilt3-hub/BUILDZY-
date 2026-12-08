@@ -37,13 +37,42 @@ export interface Professional {
   area: string;
   availability: 'Available Today' | 'Available This Week' | 'Booked (Next Week)';
   avatar: string;
-  tier: 'Budget-friendly' | 'Balanced' | 'Premium';
+  tier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury';
   verified: boolean;
   skills: string[];
   completedProjects: number;
   phone: string;
   email: string;
   bio: string;
+  serviceAreas?: string[];
+  categories?: string[];
+  certifications?: string[];
+  isDemoProfile?: boolean;
+  verificationDetails?: {
+    statusLabel: string;
+    method: string;
+    gstinStatus: string;
+    reraInfo: string;
+    note: string;
+  };
+  portfolio?: {
+    id: string;
+    title: string;
+    location: string;
+    areaSqFt: number;
+    completedYear: string;
+    summary: string;
+    imageUrl: string;
+  }[];
+  reviews?: {
+    id: string;
+    authorName: string;
+    location: string;
+    rating: number;
+    date: string;
+    comment: string;
+    projectType: string;
+  }[];
   quotationSample?: {
     scope: string[];
     exclusions: string[];
@@ -121,13 +150,44 @@ export interface ProjectFeedback {
   createdAt: string;
 }
 
+export interface ProjectDelayNotification {
+  id: string;
+  milestoneId?: string;
+  milestoneTitle: string;
+  reasonCategory:
+    | 'Material Delivery Delay'
+    | 'Labour Availability'
+    | 'Weather / Monsoon'
+    | 'Approval / Site Dependency'
+    | 'Task Duration Extension';
+  originalTargetDate: string;
+  revisedExpectedDate: string;
+  delayDays: number;
+  message: string;
+  milestoneStatus: string;
+  reportedBy: string;
+  createdAt: string;
+  acknowledged?: boolean;
+}
+
 export interface Project {
   id: string;
   title: string;
   type: string;
+  category?: string;
   location: string;
+  cityId?: string;
+  locality?: string;
+  pinCode?: string;
+  customDescription?: string;
+  selectedWorkItems?: string[];
+  floorConfigLabel?: string;
+  floorAreas?: { floorName: string; areaSqFt: number }[];
+  builtUpAreaSqFt?: number;
   startDate: string;
   estimatedCompletion: string;
+  estimatedDurationDays?: number;
+  currentStage?: string;
   progressPercentage: number;
   budgetEstimated: number;
   agreedQuotation: number;
@@ -140,11 +200,12 @@ export interface Project {
     rating: number;
   };
   assignedWorkersCount: number;
-  tier: 'Budget-friendly' | 'Balanced' | 'Premium';
+  tier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury';
   milestones: ProjectMilestone[];
   tasks: ProjectTask[];
   materials: ProjectMaterial[];
   photos: ProjectProgressPhoto[];
   feedbacks?: ProjectFeedback[];
+  delayNotifications?: ProjectDelayNotification[];
   status: 'Planning' | 'In Progress' | 'Review' | 'Completed';
 }

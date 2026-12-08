@@ -1,5 +1,5 @@
-import { formatINR, formatCompactINR, formatIndianNumber } from '../src/lib/pricing/formatINR.ts';
-import { calculateConstructionEstimate, calculateLabourCost, CITIES } from '../src/lib/pricing/pricingEngine.ts';
+import { formatINR, formatCompactINR } from '../src/lib/pricing/formatINR.ts';
+import { calculateConstructionEstimate, calculateLabourCost } from '../src/lib/pricing/pricingEngine.ts';
 import { calculateMaterialQuantities } from '../src/lib/pricing/quantityCalculator.ts';
 import indiaPricing from '../src/data/india-pricing.json' with { type: 'json' };
 

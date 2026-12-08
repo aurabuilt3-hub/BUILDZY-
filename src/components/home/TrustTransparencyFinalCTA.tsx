@@ -38,7 +38,7 @@ export const TrustTransparencyFinalCTA: React.FC = () => {
 
   return (
     <section className="py-14 sm:py-18 lg:py-24 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Trust & Transparency Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">

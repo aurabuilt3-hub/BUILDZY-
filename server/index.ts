@@ -1,5 +1,5 @@
 import http from 'http';
-import { GeminiScopeInterpreter, type ScopeExtractionInput } from './geminiService';
+import { GeminiScopeInterpreter, type ScopeExtractionInput, type ChatRequestInput } from './geminiService';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -75,6 +75,42 @@ export function createApiServer() {
         } catch (err) {
           sendJson(res, 500, {
             error: 'Server error processing requirement',
+            message: (err as Error).message,
+          });
+        }
+      });
+      return;
+    }
+
+    // 3. Multi-turn AI Chatbot endpoint
+    if (req.method === 'POST' && url === '/api/ai/chat') {
+      let body = '';
+      req.on('data', chunk => {
+        body += chunk;
+        if (body.length > 1e6) {
+          req.destroy();
+        }
+      });
+
+      req.on('end', async () => {
+        try {
+          const parsed = JSON.parse(body || '{}') as ChatRequestInput;
+          if (!parsed.message || typeof parsed.message !== 'string' || !parsed.message.trim()) {
+            sendJson(res, 400, {
+              error: 'Message is required and cannot be empty.',
+            });
+            return;
+          }
+
+          const result = await gemini.chatWithAssistant(parsed);
+          sendJson(res, 200, {
+            success: true,
+            ...result,
+            timestamp: new Date().toISOString(),
+          });
+        } catch (err) {
+          sendJson(res, 500, {
+            error: 'Server error processing chat request',
             message: (err as Error).message,
           });
         }

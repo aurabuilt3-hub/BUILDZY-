@@ -18,6 +18,8 @@ import { useApp } from '../context/AppContext';
 import type { Professional } from '../types';
 import { formatINR } from '../lib/pricing/formatINR';
 import { SafeImage } from '../components/common/SafeImage';
+import { formatIndianDateDDMMYYYY, generateCategoryMilestones } from '../lib/pricing/schedulingEngine';
+import { calculateConstructionEstimate, compareSpecificationTiers } from '../lib/pricing/pricingEngine';
 
 export const ComparePage: React.FC = () => {
   const { 
@@ -41,6 +43,33 @@ export const ComparePage: React.FC = () => {
   // Filter out the contractors selected for comparison
   const comparedProfessionals = professionals.filter((p) => compareIds.includes(p.id));
 
+  const activeCityId = draftPlan?.cityId || 'mumbai';
+  const activeAreaSqFt = draftPlan?.builtUpArea || 2400;
+  const activeCategory = draftPlan?.category || 'New Home Construction';
+
+  const computeProviderDynamicQuote = (pro: Professional) => {
+    const proEngineTier =
+      pro.tier === 'Budget-friendly' ? 'Basic' : pro.tier === 'Balanced' ? 'Standard' : pro.tier === 'Luxury' ? 'Luxury' : 'Premium';
+    const est = calculateConstructionEstimate(activeAreaSqFt, proEngineTier, activeCityId, {
+      category: activeCategory,
+      floorCount: draftPlan?.floorCount,
+      floorAreas: draftPlan?.floorAreas,
+      hasBasement: draftPlan?.hasBasement,
+      additionalWorkItems: draftPlan?.selectedWorkItems,
+      complexity: draftPlan?.complexity,
+    });
+    return est;
+  };
+
+  const tierComparisonList = compareSpecificationTiers(activeAreaSqFt, activeCityId, {
+    category: activeCategory,
+    floorCount: draftPlan?.floorCount,
+    floorAreas: draftPlan?.floorAreas,
+    hasBasement: draftPlan?.hasBasement,
+    additionalWorkItems: draftPlan?.selectedWorkItems,
+    complexity: draftPlan?.complexity,
+  });
+
   const handleSelectProvider = (pro: Professional) => {
     setSelectedProviderForReview(pro);
   };
@@ -48,21 +77,35 @@ export const ComparePage: React.FC = () => {
   const handleConfirmProvider = () => {
     if (!selectedProviderForReview) return;
 
-    // Use values from active draftPlan if available, otherwise sensible defaults
+    // Use values from active draftPlan if available, otherwise sensible Indian defaults
     const projArea = draftPlan?.builtUpArea || 2400;
-    const projTitle = draftPlan?.title || `${selectedProviderForReview.tier} Residential Villa Build`;
-    const projType = draftPlan?.type || `Residential Villa Construction (${projArea} sq. ft)`;
-    const projLocation = draftPlan?.location || '128 Willow Creek Way, North District';
-    const projMonths = draftPlan?.timelineMonths || 8;
-    const projQuote = selectedProviderForReview.quotationSample?.indicativePrice || (selectedProviderForReview.dailyRate ? selectedProviderForReview.dailyRate * 120 : 168000);
+    const projCategory = draftPlan?.category || 'New Home Construction';
+    const projTitle = draftPlan?.title || `${selectedProviderForReview.tier} Home Build`;
+    const projType = draftPlan?.type || `${projCategory} (${projArea} sq. ft)`;
+    const projLocation = draftPlan?.location || 'Plot 14, Sector 3, MVP Colony, Visakhapatnam, Andhra Pradesh';
+    const projDays = draftPlan?.estimatedDurationDays || (draftPlan?.timelineMonths ? draftPlan.timelineMonths * 30 : 210);
+    const projQuote = computeProviderDynamicQuote(selectedProviderForReview).totalEstimatedCostINR;
+    const startDt = new Date();
+    const milestones = generateCategoryMilestones(projCategory, projQuote, projDays, startDt);
 
     const newProj = addProject({
       title: projTitle,
       type: projType,
+      category: projCategory,
       location: projLocation,
-      startDate: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      estimatedCompletion: `In ${projMonths} months`,
-      progressPercentage: 10,
+      cityId: draftPlan?.cityId || 'visakhapatnam',
+      locality: draftPlan?.locality,
+      pinCode: draftPlan?.pinCode,
+      customDescription: draftPlan?.customDescription,
+      selectedWorkItems: draftPlan?.selectedWorkItems,
+      floorConfigLabel: draftPlan?.floorConfigLabel,
+      floorAreas: draftPlan?.floorAreas,
+      builtUpAreaSqFt: projArea,
+      startDate: draftPlan?.estimatedStartDate || formatIndianDateDDMMYYYY(startDt),
+      estimatedCompletion: draftPlan?.targetCompletionDate ? `${draftPlan.targetCompletionDate} (Indicative)` : `In ${draftPlan?.timelineMonths || 8} months (Indicative)`,
+      estimatedDurationDays: projDays,
+      currentStage: milestones[0]?.title || 'Initial Stage',
+      progressPercentage: 8,
       budgetEstimated: draftPlan?.estimatedBudget || projQuote,
       agreedQuotation: projQuote,
       amountSpent: Math.round(projQuote * 0.15),
@@ -76,76 +119,26 @@ export const ComparePage: React.FC = () => {
         rating: selectedProviderForReview.rating,
       },
       assignedWorkersCount: selectedProviderForReview.tier === 'Premium' ? 14 : selectedProviderForReview.tier === 'Balanced' ? 10 : 8,
-      milestones: [
-        {
-          id: 'm-cb-1',
-          title: 'Foundation & Soil Retaining Plinth',
-          description: 'Excavation, anti-termite, PCC foundation and plinth beam casting.',
-          percentage: 50,
-          status: 'In Progress',
-          targetDate: 'Month 1',
-          payoutAmount: Math.round(projQuote * 0.20),
-          isPaid: false,
-        },
-        {
-          id: 'm-cb-2',
-          title: 'Ground & Upper Superstructure RCC Frame',
-          description: 'Reinforced columns, staircase, and cured ceiling slab casting.',
-          percentage: 0,
-          status: 'Upcoming',
-          targetDate: 'Month 3',
-          payoutAmount: Math.round(projQuote * 0.25),
-          isPaid: false,
-        },
-        {
-          id: 'm-cb-3',
-          title: 'Masonry Walls & Conduit Concealment',
-          description: 'Block masonry, electrical wiring conduits, and plumbing lines.',
-          percentage: 0,
-          status: 'Upcoming',
-          targetDate: 'Month 5',
-          payoutAmount: Math.round(projQuote * 0.20),
-          isPaid: false,
-        },
-        {
-          id: 'm-cb-4',
-          title: 'Flooring, Tiling & Waterproofing',
-          description: 'Vitrified tiles, bathroom waterproofing membranes, and joinery.',
-          percentage: 0,
-          status: 'Upcoming',
-          targetDate: 'Month 7',
-          payoutAmount: Math.round(projQuote * 0.20),
-          isPaid: false,
-        },
-        {
-          id: 'm-cb-5',
-          title: 'Finishing Coats, Fittings & Final OC Handover',
-          description: 'Paint finish, Kohler/Jaquar sanitary sets, deep cleaning and handover.',
-          percentage: 0,
-          status: 'Upcoming',
-          targetDate: `Month ${projMonths}`,
-          payoutAmount: Math.round(projQuote * 0.15),
-          isPaid: false,
-        },
-      ],
+      milestones,
       tasks: [
         { id: 't-cb-1', title: 'Topographical soil compaction and boundary survey', status: 'Completed', assignedTo: 'Lead Structural Eng.', dueDate: 'Done', category: 'Foundation' },
         { id: 't-cb-2', title: 'Procure primary Fe-500D steel rebar bundle', status: 'In Progress', assignedTo: 'Materials Coordinator', dueDate: 'Tomorrow', category: 'Materials' },
         { id: 't-cb-3', title: 'Inspect plumbing rough-ins with site architect', status: 'Pending', assignedTo: 'Site Engineer', dueDate: 'Next Week', category: 'Civil' },
       ],
       materials: [
-        { id: 'mat-cb-1', name: 'Portland Pozzolana 53-Grade Cement', quantity: '400 Bags', estimatedCost: 4400, status: 'Ordered', supplier: 'Buildzy Direct Hub' },
-        { id: 'mat-cb-2', name: 'Branded Fe-500D TMT Reinforcement Steel', quantity: '4.5 Metric Tons', estimatedCost: 17800, status: 'Requisitioned', supplier: 'National Steel Mills' },
+        { id: 'mat-cb-1', name: 'Portland Pozzolana 53-Grade Cement', quantity: '400 Bags', estimatedCost: 154000, status: 'Ordered', supplier: 'Buildzy Direct Hub' },
+        { id: 'mat-cb-2', name: 'Branded Fe-500D TMT Reinforcement Steel', quantity: '4.5 Metric Tons', estimatedCost: 315000, status: 'Requisitioned', supplier: 'National Steel Mills' },
       ],
       photos: [
         {
           id: 'p-cb-1',
           title: 'Excavation and foundation plinth beam marking',
-          date: '11 Oct 2026',
+          date: formatIndianDateDDMMYYYY(startDt),
           imageUrl: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80',
-          milestoneTitle: 'Foundation & Plinth'
+          milestoneTitle: milestones[0]?.title || 'Site Preparation'
         }
-      ]
+      ],
+      delayNotifications: [],
     });
 
     // Clear active draft plan now that project is created
@@ -213,17 +206,30 @@ export const ComparePage: React.FC = () => {
                 </span>
                 <h3 className="text-base sm:text-lg font-extrabold mt-0.5">{draftPlan.title}</h3>
                 <p className="text-xs text-brand-100">
-                  {draftPlan.type} • {draftPlan.location} • Est. Budget: ${draftPlan.estimatedBudget.toLocaleString()}
+                  {draftPlan.category || draftPlan.type} &bull; {draftPlan.floorConfigLabel || `${draftPlan.floorCount} floor(s)`} ({draftPlan.builtUpArea.toLocaleString('en-IN')} sq. ft.) &bull; {draftPlan.locality ? `${draftPlan.locality}, ` : ''}{draftPlan.cityName || draftPlan.location} &bull; Est. Budget: {formatINR(draftPlan.estimatedBudget)}
                 </p>
+                {draftPlan.customDescription && (
+                  <p className="text-[11px] text-brand-100/90 italic mt-1 line-clamp-2 max-w-2xl">
+                    &ldquo;{draftPlan.customDescription}&rdquo;
+                  </p>
+                )}
               </div>
             </div>
 
-            <button
-              onClick={() => navigate('/plan-project')}
-              className="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-4 py-2 rounded-xl transition-colors"
-            >
-              Edit Requirements
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => navigate('/project-summary')}
+                className="bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                Project Summary
+              </button>
+              <button
+                onClick={() => navigate('/plan-project')}
+                className="bg-white text-brand-600 hover:bg-brand-50 text-xs font-bold px-3.5 py-2 rounded-xl transition-colors"
+              >
+                Edit Project
+              </button>
+            </div>
           </div>
         )}
 
@@ -239,18 +245,18 @@ export const ComparePage: React.FC = () => {
               </h3>
             </div>
 
-            <div className="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
-              {(['Budget-friendly', 'Balanced', 'Premium'] as const).map((tier) => (
+            <div className="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl flex-wrap">
+              {(['Budget-friendly', 'Balanced', 'Premium', 'Luxury'] as const).map((tier) => (
                 <button
                   key={tier}
                   onClick={() => setSelectedTier(tier)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
                     selectedTier === tier
                       ? 'bg-white text-navy-900 shadow-soft font-extrabold'
                       : 'text-slate-500 hover:text-navy-900'
                   }`}
                 >
-                  {tier}
+                  {tier === 'Luxury' ? 'Pro / Luxury' : tier}
                 </button>
               ))}
             </div>
@@ -387,18 +393,38 @@ export const ComparePage: React.FC = () => {
                       <span className="font-semibold text-slate-600">{pro.experienceYears} yrs</span>
                     </div>
 
-                    {/* Indicative Quotation Box */}
-                    <div className="bg-brand-50/70 border border-brand-200 rounded-2xl p-4 mb-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">
-                        Indicative Quotation ({draftPlan?.builtUpArea || 2400} sq. ft)
-                      </span>
-                      <div className="text-2xl font-black text-brand-600 mt-0.5">
-                        {pro.quotationSample ? formatINR(pro.quotationSample.indicativePrice) : formatINR(pro.dailyRate ? pro.dailyRate * 120 : 5160000)}
-                      </div>
-                      <span className="text-[10px] text-slate-500 block mt-0.5">
-                        {pro.projectRateRange || (pro.dailyRate ? `₹${pro.dailyRate}/day rate` : 'Turnkey Bid')}
-                      </span>
-                    </div>
+                    {/* Dynamically Scaled Indicative Quotation Box */}
+                    {(() => {
+                      const dynEst = computeProviderDynamicQuote(pro);
+                      const totalQ = dynEst.totalEstimatedCostINR;
+                      const matPart = pro.quotationSample?.materialsIncluded === false ? 0 : dynEst.materialCost + dynEst.equipmentCost + dynEst.additionalWorkCost;
+                      const labPart = dynEst.labourCost;
+                      return (
+                        <div className="bg-brand-50/70 border border-brand-200 rounded-2xl p-4 mb-4 space-y-2">
+                          <div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-brand-700 block">
+                              Calibrated Estimate ({activeAreaSqFt.toLocaleString('en-IN')} sq. ft. &bull; {dynEst.city.name})
+                            </span>
+                            <div className="text-2xl font-black text-brand-600 mt-0.5">
+                              {formatINR(totalQ)}
+                            </div>
+                            <span className="text-[10px] text-slate-500 block">
+                              Civil ₹{dynEst.adjustedRatePerSqFt.toLocaleString('en-IN')}/sq.ft &bull; All-In ₹{dynEst.effectiveAllInRatePerSqFt.toLocaleString('en-IN')}/sq.ft (incl. 18% GST once)
+                            </span>
+                          </div>
+                          <div className="pt-2 border-t border-brand-200/70 grid grid-cols-2 gap-2 text-[11px]">
+                            <div>
+                              <span className="text-slate-500 block">Est. Materials:</span>
+                              <span className="font-bold text-navy-900">{matPart > 0 ? formatINR(matPart) : 'Client Supplied'}</span>
+                            </div>
+                            <div>
+                              <span className="text-slate-500 block">Labour Charges:</span>
+                              <span className="font-bold text-navy-900">{formatINR(labPart)}</span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <button
@@ -522,11 +548,15 @@ export const ComparePage: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="font-bold text-navy-900 block mb-0.5">Warranty & Guarantee:</span>
+                    <span className="font-bold text-navy-900 block mb-0.5">Warranty &amp; Guarantee:</span>
                     <div className="inline-flex items-center gap-1.5 text-brand-700 font-semibold bg-brand-50 px-2.5 py-1 rounded-md border border-brand-200">
                       <ShieldCheck className="w-3.5 h-3.5 text-brand-500" />
                       <span>{pro.quotationSample?.warranty || '3-Year Structural Guarantee'}</span>
                     </div>
+                  </div>
+                  <div>
+                    <span className="font-bold text-navy-900 block mb-0.5">Supported Payment Terms:</span>
+                    <span className="text-slate-600 block">Stage-linked milestones (15% Advance / Verified Stage Releases)</span>
                   </div>
                 </div>
               ))}
@@ -534,6 +564,139 @@ export const ComparePage: React.FC = () => {
 
           </div>
         )}
+
+        {/* Standardized 14-Point Specification Tier Comparison Matrix (Basic vs Standard vs Premium vs Pro / Luxury) */}
+        <div className="mt-10 bg-white rounded-3xl border border-[#E3EAF4] shadow-soft overflow-hidden">
+          <div className="p-6 sm:p-8 border-b border-slate-100 bg-gradient-to-r from-[#F8FBFF] to-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-full border border-brand-200">
+                Apples-to-Apples Specification Matrix
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-navy-900 mt-2">
+                Basic vs Standard vs Premium vs Pro / Luxury Comparison
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Calibrated dynamically for <strong>{activeAreaSqFt.toLocaleString('en-IN')} sq. ft.</strong> ({activeCategory}) in <strong>{tierComparisonList[0]?.estimate.city.name}</strong> ({tierComparisonList[0]?.estimate.city.overallMultiplier}x index). Prices exclude double-taxation.
+              </p>
+            </div>
+            <span className="text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-xl self-start">
+              Indicative Demo Benchmarks
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs min-w-[760px]">
+              <thead>
+                <tr className="bg-[#F8FBFF] border-b border-slate-200 text-navy-900">
+                  <th className="py-4 px-5 font-extrabold w-48">Specification Parameter</th>
+                  {tierComparisonList.map((item) => (
+                    <th key={item.tier} className="py-4 px-4 font-extrabold">
+                      <span className="text-brand-600 block text-[10px] uppercase tracking-wider">{item.tier}</span>
+                      <span className="text-sm font-extrabold text-navy-900">{item.tierConfig.displayLabel || item.tierConfig.name}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-600">
+                <tr className="bg-brand-50/30">
+                  <td className="py-3.5 px-5 font-bold text-navy-900">1. Total Estimated Cost (₹)</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3.5 px-4 font-black text-base text-brand-700">
+                      {formatINR(item.estimate.totalEstimatedCostINR)}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">2. Effective Price / sq. ft.</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4 font-bold text-navy-900">
+                      All-In: ₹{item.estimate.effectiveAllInRatePerSqFt.toLocaleString('en-IN')}/sq.ft
+                      <span className="block text-[10px] text-slate-400 font-medium">Base Civil: ₹{item.estimate.adjustedRatePerSqFt.toLocaleString('en-IN')}/sq.ft</span>
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">3. Structural System</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.structure}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">4. Cement Specification</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.cement}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">5. Steel Grade</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.steel}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">6. Brick / AAC Block Spec</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.brickBlock}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">7. Flooring Quality</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.flooring}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">8. Electrical Fittings</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.electrical}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">9. Plumbing &amp; Sanitary</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.plumbingSanitary}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">10. Painting &amp; Finishing</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.specifications.painting}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">11. Labour &amp; Supervision</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4">{item.tierConfig.labourInclusions}</td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">12. Exclusions</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4 text-rose-700">
+                      {(item.tierConfig.exclusions || []).join('; ')}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">13. Est. Duration (Indicative)</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4 font-bold text-navy-900">
+                      ~{item.estimatedDurationMonths} Months ({item.estimatedDurationDays} days)
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className="py-3 px-5 font-bold text-navy-900">14. Structural Warranty</td>
+                  {tierComparisonList.map((item) => (
+                    <td key={item.tier} className="py-3 px-4 font-bold text-emerald-700">
+                      {item.tierConfig.warrantyYears} Years
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
         {/* Modal: Selected Provider Review Confirmation (Section 3 & 6 Requirement) */}
         {selectedProviderForReview && (
@@ -566,7 +729,7 @@ export const ComparePage: React.FC = () => {
                 <div className="flex justify-between">
                   <span className="text-slate-500">Indicative Quote:</span>
                   <span className="font-bold text-navy-900">
-                    {formatINR(selectedProviderForReview.quotationSample?.indicativePrice || (selectedProviderForReview.dailyRate ? selectedProviderForReview.dailyRate * 120 : 5160000))}
+                    {formatINR(computeProviderDynamicQuote(selectedProviderForReview).totalEstimatedCostINR)}
                   </span>
                 </div>
                 <div className="flex justify-between">

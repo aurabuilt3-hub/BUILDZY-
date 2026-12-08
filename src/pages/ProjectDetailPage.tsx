@@ -13,7 +13,10 @@ import {
   Star,
   ShieldCheck,
   Sparkles,
-  ThumbsUp
+  ThumbsUp,
+  AlertTriangle,
+  Building2,
+  Bell
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../lib/pricing/formatINR';
@@ -22,11 +25,18 @@ import { SafeImage } from '../components/common/SafeImage';
 export const ProjectDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { projects, updateMilestoneStatus, updateTaskStatus, updateMaterialStatus, addProjectFeedback, user } = useApp();
+  const { projects, updateMilestoneStatus, updateTaskStatus, updateMaterialStatus, addProjectFeedback, addProjectDelay, acknowledgeProjectDelay, user } = useApp();
 
   const project = projects.find((p) => p.id === id) || projects[0];
 
-  const [activeTab, setActiveTab] = useState<'milestones' | 'tasks' | 'photos' | 'materials' | 'finances' | 'feedback'>('milestones');
+  const [activeTab, setActiveTab] = useState<'milestones' | 'tasks' | 'photos' | 'materials' | 'finances' | 'updates' | 'feedback'>('milestones');
+  const [delayModalOpen, setDelayModalOpen] = useState<boolean>(false);
+  const [delayMilestoneTitle, setDelayMilestoneTitle] = useState<string>(project?.milestones[0]?.title || 'Flooring and Tiling');
+  const [delayCategory, setDelayCategory] = useState<'Material Delivery Delay' | 'Labour Availability' | 'Weather / Monsoon' | 'Approval / Site Dependency' | 'Task Duration Extension'>('Material Delivery Delay');
+  const [delayOriginalDate, setDelayOriginalDate] = useState<string>(project?.milestones[0]?.targetDate || '20/12/2026');
+  const [delayRevisedDate, setDelayRevisedDate] = useState<string>('30/12/2026');
+  const [delayDays, setDelayDays] = useState<number>(10);
+  const [delayMessage, setDelayMessage] = useState<string>('');
   const [photoModalUrl, setPhotoModalUrl] = useState<string | null>(null);
   const [messageModalOpen, setMessageModalOpen] = useState<boolean>(false);
   const [feedbackModalOpen, setFeedbackModalOpen] = useState<boolean>(false);
@@ -41,7 +51,7 @@ export const ProjectDetailPage: React.FC = () => {
   const [chatLog, setChatLog] = useState<{ sender: 'user' | 'contractor'; text: string; time: string }[]>([
     {
       sender: 'contractor',
-      text: 'Good morning Alexander! Today the site team is finishing up the conduit concealment on the first floor.',
+      text: `Good morning! Today the site team is finishing up the conduit concealment on the first floor.`,
       time: '09:15 AM'
     }
   ]);
@@ -70,7 +80,7 @@ export const ProjectDetailPage: React.FC = () => {
         ...prev,
         {
           sender: 'contractor',
-          text: `Acknowledged: "${userMsg}". Site Supervisor Marcus will inspect this during the afternoon round.`,
+          text: `Acknowledged: "${userMsg}". Site Supervisor Rajesh will inspect this during the afternoon round.`,
           time: 'Just now',
         },
       ]);
@@ -85,7 +95,7 @@ export const ProjectDetailPage: React.FC = () => {
       rating: feedbackRating,
       category: feedbackCategory,
       comment: feedbackComment.trim(),
-      authorName: user.name || 'Alexander Reed',
+      authorName: user.name || 'Vikram Malhotra',
     });
 
     setFeedbackModalOpen(false);
@@ -212,13 +222,90 @@ export const ProjectDetailPage: React.FC = () => {
             </div>
 
           </div>
+
+          {/* Extended Indian Project Specification Strip (Floors, Category, Custom Scope) */}
+          {(project.category || project.floorConfigLabel || project.customDescription) && (
+            <div className="mt-5 pt-5 border-t border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+              <div className="lg:col-span-5 flex flex-wrap gap-2 items-center">
+                {project.category && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#F8FBFF] border border-[#E3EAF4] font-bold text-navy-900">
+                    Category: {project.category}
+                  </span>
+                )}
+                {project.floorConfigLabel && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#F8FBFF] border border-[#E3EAF4] font-bold text-brand-700 flex items-center gap-1">
+                    <Building2 className="w-3.5 h-3.5" />
+                    {project.floorConfigLabel}
+                    {project.builtUpAreaSqFt ? ` (${project.builtUpAreaSqFt.toLocaleString('en-IN')} sq. ft.)` : ''}
+                  </span>
+                )}
+              </div>
+              {project.customDescription && (
+                <div className="lg:col-span-7 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-600">
+                  <strong className="text-navy-900">Requirements Brief:</strong> {project.customDescription}
+                </div>
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Delay Notifications Alert Strip (When present) */}
+        {(project.delayNotifications && project.delayNotifications.length > 0) && (
+          <div className="bg-amber-50 border border-amber-200 rounded-3xl p-5 sm:p-6 mb-6 shadow-soft space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-amber-900">
+                <Bell className="w-5 h-5 text-amber-600 shrink-0" />
+                <h3 className="text-sm font-extrabold">
+                  Project Schedule &amp; Delay Notifications ({project.delayNotifications.length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('updates')}
+                className="text-xs font-bold text-amber-800 hover:underline self-start sm:self-auto"
+              >
+                View All Schedule Updates &rarr;
+              </button>
+            </div>
+            {project.delayNotifications.slice(0, 1).map((d) => (
+              <div key={d.id} className="bg-white rounded-2xl p-4 border border-amber-200 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">{d.reasonCategory}</span>
+                    <span className="font-bold text-navy-900">Milestone: {d.milestoneTitle}</span>
+                    <span className="text-slate-500">({d.milestoneStatus})</span>
+                  </div>
+                  <p className="text-slate-700 leading-relaxed">{d.message}</p>
+                  <div className="flex flex-wrap gap-4 text-[11px] text-slate-500 pt-1">
+                    <span>Original Target: <strong>{d.originalTargetDate}</strong></span>
+                    <span>Revised Expected Date: <strong className="text-amber-800">{d.revisedExpectedDate}</strong> (+{d.delayDays} days)</span>
+                    <span>Updated By: <strong>{d.reportedBy}</strong></span>
+                  </div>
+                </div>
+                {!d.acknowledged ? (
+                  <button
+                    type="button"
+                    onClick={() => acknowledgeProjectDelay(project.id, d.id)}
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs rounded-xl shrink-0"
+                  >
+                    Review &amp; Acknowledge
+                  </button>
+                ) : (
+                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0">
+                    Acknowledged
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Tab Navigation */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-6 border-b border-[#E3EAF4]">
           {[
             { id: 'milestones' as const, label: 'Milestones & Timeline', count: project.milestones.length },
             { id: 'tasks' as const, label: 'Task Checklist', count: project.tasks.length },
+            { id: 'updates' as const, label: 'Delay & Site Updates', count: project.delayNotifications?.length || 0 },
             { id: 'photos' as const, label: 'Site Photos', count: project.photos.length },
             { id: 'materials' as const, label: 'Materials Log', count: project.materials.length },
             { id: 'finances' as const, label: 'Cost & Escrow', count: null },
@@ -348,10 +435,24 @@ export const ProjectDetailPage: React.FC = () => {
         {activeTab === 'tasks' && (
           <div className="space-y-4 animate-fade-in">
             <div className="bg-white rounded-3xl p-6 border border-[#E3EAF4] shadow-soft">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div>
                   <h3 className="text-base font-extrabold text-navy-900">Task Checklist</h3>
                   <p className="text-xs text-slate-500">Live on-site tasks assigned to site supervisors and leads</p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    {project.tasks.filter((t) => t.status === 'Completed').length} Completed
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 border border-brand-200">
+                    {project.tasks.filter((t) => t.status === 'In Progress').length} In Progress
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                    {project.tasks.filter((t) => t.status === 'Pending').length} Pending
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                    {project.delayNotifications?.length || 0} Delayed Notice(s)
+                  </span>
                 </div>
               </div>
 
@@ -410,6 +511,66 @@ export const ProjectDetailPage: React.FC = () => {
                     </div>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: DELAY NOTIFICATIONS & SITE UPDATES */}
+        {activeTab === 'updates' && (
+          <div className="space-y-4 animate-fade-in">
+            <div className="bg-white rounded-3xl p-6 border border-[#E3EAF4] shadow-soft space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-navy-900">Project Delay Notifications &amp; Revised Schedule Log</h3>
+                  <p className="text-xs text-slate-500">
+                    Schedule updates recorded by assigned contractors or platform administrators. Target dates remain indicative estimates.
+                  </p>
+                </div>
+                {(user.role === 'contractor' || user.role === 'admin') && (
+                  <button
+                    type="button"
+                    onClick={() => setDelayModalOpen(true)}
+                    className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 self-start sm:self-auto"
+                  >
+                    <AlertTriangle className="w-3.5 h-3.5" />
+                    <span>Report Delay / Revise Expected Date</span>
+                  </button>
+                )}
+              </div>
+
+              {(!project.delayNotifications || project.delayNotifications.length === 0) ? (
+                <div className="p-8 text-center rounded-2xl bg-[#F8FBFF] border border-dashed border-[#E3EAF4]">
+                  <Clock className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
+                  <h4 className="text-sm font-bold text-navy-900">On Schedule — No Delay Notices Reported</h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    If a milestone or material delivery experiences delays, the contractor or admin can log the revised expected date here.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {project.delayNotifications.map((d) => (
+                    <div key={d.id} className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">{d.reasonCategory}</span>
+                          <span className="font-extrabold text-navy-900">{d.milestoneTitle}</span>
+                        </div>
+                        <span className="text-[11px] text-slate-500">Logged on {d.createdAt}</span>
+                      </div>
+                      <p className="text-slate-700 leading-relaxed">{d.message}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-amber-200/70 text-[11px]">
+                        <div>Original Target Date: <strong className="text-navy-900">{d.originalTargetDate}</strong></div>
+                        <div>Revised Expected Date: <strong className="text-amber-800">{d.revisedExpectedDate} (+{d.delayDays} days)</strong></div>
+                        <div>Current Status: <strong className="text-navy-900">{d.milestoneStatus}</strong></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600">
+                <strong>Schedule Reference Note:</strong> Expected completion date ({project.estimatedCompletion}) is an indicative estimate subject to weather, labour availability, material supply, and site approvals.
               </div>
             </div>
           </div>
@@ -806,6 +967,107 @@ export const ProjectDetailPage: React.FC = () => {
                     className="flex-1 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold shadow-soft"
                   >
                     Submit Review
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Delay / Schedule Revision Modal (Contractor / Admin Only) */}
+        {delayModalOpen && (user.role === 'contractor' || user.role === 'admin') && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-900/60 backdrop-blur-xs animate-fade-in">
+            <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#E3EAF4] shadow-soft-xl space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h3 className="text-base font-extrabold text-navy-900">Report Schedule Delay &amp; Revise Date</h3>
+                  <span className="text-xs text-slate-500">Notifies homeowner on dashboard &amp; project workspace</span>
+                </div>
+                <button type="button" onClick={() => setDelayModalOpen(false)} className="text-slate-400 hover:text-slate-600">
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  addProjectDelay(project.id, {
+                    milestoneTitle: delayMilestoneTitle,
+                    reasonCategory: delayCategory,
+                    originalTargetDate: delayOriginalDate,
+                    revisedExpectedDate: delayRevisedDate,
+                    delayDays,
+                    message:
+                      delayMessage.trim() ||
+                      `Project Update: Your ${delayMilestoneTitle.toLowerCase()} is taking longer than initially estimated due to ${delayCategory.toLowerCase()}. The expected completion date has been revised. Please review your updated project schedule.`,
+                    milestoneStatus: 'In Progress (Schedule Revised)',
+                    reportedBy: `${user.name} (${user.role === 'admin' ? 'Admin' : 'Contractor'})`,
+                  });
+                  setDelayModalOpen(false);
+                  setDelayMessage('');
+                }}
+                className="space-y-3 text-xs"
+              >
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Affected Project Milestone</label>
+                  <select
+                    value={delayMilestoneTitle}
+                    onChange={(e) => setDelayMilestoneTitle(e.target.value)}
+                    className="w-full p-2.5 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl font-bold text-navy-900"
+                  >
+                    {project.milestones.map((m) => (
+                      <option key={m.id} value={m.title}>{m.title}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Reason Category</label>
+                  <select
+                    value={delayCategory}
+                    onChange={(e) => setDelayCategory(e.target.value as any)}
+                    className="w-full p-2.5 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl font-bold text-navy-900"
+                  >
+                    <option value="Material Delivery Delay">Material Delivery Delay</option>
+                    <option value="Labour Availability">Labour Availability</option>
+                    <option value="Weather / Monsoon">Weather / Monsoon</option>
+                    <option value="Approval / Site Dependency">Approval / Site Dependency</option>
+                    <option value="Task Duration Extension">Task Duration Extension</option>
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2">
+                  <div>
+                    <label className="font-bold text-slate-700 block mb-1">Original Date</label>
+                    <input type="text" value={delayOriginalDate} onChange={(e) => setDelayOriginalDate(e.target.value)} className="w-full p-2 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl font-semibold" />
+                  </div>
+                  <div>
+                    <label className="font-bold text-slate-700 block mb-1">Revised Date</label>
+                    <input type="text" value={delayRevisedDate} onChange={(e) => setDelayRevisedDate(e.target.value)} className="w-full p-2 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl font-semibold" />
+                  </div>
+                  <div>
+                    <label className="font-bold text-slate-700 block mb-1">Delay (Days)</label>
+                    <input type="number" min={1} value={delayDays} onChange={(e) => setDelayDays(Number(e.target.value))} className="w-full p-2 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl font-bold" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-bold text-slate-700 block mb-1">Customer Notification Message</label>
+                  <textarea
+                    rows={3}
+                    value={delayMessage}
+                    onChange={(e) => setDelayMessage(e.target.value)}
+                    placeholder="e.g. Project Update: Your plastering work has been delayed due to material availability. Your contractor has updated the expected completion date. Please review your revised project schedule."
+                    className="w-full p-2.5 bg-[#F8FBFF] border border-[#E3EAF4] rounded-xl"
+                  />
+                </div>
+
+                <div className="pt-2 flex gap-2">
+                  <button type="submit" className="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl">
+                    Send Delay Notification
+                  </button>
+                  <button type="button" onClick={() => setDelayModalOpen(false)} className="px-4 py-2.5 border border-slate-200 rounded-xl font-bold text-slate-600">
+                    Cancel
                   </button>
                 </div>
               </form>

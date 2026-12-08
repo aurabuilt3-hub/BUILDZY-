@@ -40,7 +40,7 @@ export const InteractiveEstimatePreview: React.FC = () => {
 
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-[#F5F9FF] border-b border-[#E3EAF4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
@@ -192,9 +192,10 @@ export const InteractiveEstimatePreview: React.FC = () => {
                   </h4>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] text-slate-400 font-semibold block">Effective Rate</span>
+                  <span className="text-[10px] text-slate-400 font-semibold block">Effective Rate (All-In / Civil)</span>
                   <span className="text-xs font-extrabold text-navy-900">
-                    ₹{estimate.adjustedRatePerSqFt.toLocaleString('en-IN')} / sq. ft
+                    ₹{estimate.effectiveAllInRatePerSqFt.toLocaleString('en-IN')} / sq.ft{' '}
+                    <span className="text-slate-400 font-semibold">(Civil ₹{estimate.adjustedRatePerSqFt.toLocaleString('en-IN')})</span>
                   </span>
                 </div>
               </div>

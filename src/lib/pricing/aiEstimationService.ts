@@ -48,7 +48,113 @@ export interface CompleteAiEstimationResult {
   timestamp: string;
 }
 
+export interface ChatHistoryTurn {
+  role: 'user' | 'model';
+  text: string;
+}
+
+export interface ChatProjectContext {
+  title?: string;
+  category?: string;
+  cityName?: string;
+  locality?: string;
+  builtUpAreaSqFt?: number;
+  floorConfigLabel?: string;
+  floorCount?: number;
+  tier?: string;
+  estimatedBudgetINR?: number;
+  estimatedDurationDays?: number;
+}
+
+export interface ChatbotResponsePayload {
+  reply: string;
+  isAiGenerated: boolean;
+  provider: 'gemini' | 'deterministic_fallback' | 'client_offline_fallback';
+  modelIdentifier: string;
+  hasApiKey: boolean;
+  fallbackReason?: 'missing_api_key' | 'timeout' | 'rate_limit' | 'api_error' | 'network_unreachable';
+  suggestedActions?: { label: string; route: string }[];
+  error?: string;
+}
+
 export const aiEstimationService = {
+  /**
+   * Sends a multi-turn message to POST /api/ai/chat with AbortController timeout and transparent status reporting.
+   */
+  async chatWithAssistantAsync(
+    message: string,
+    history: ChatHistoryTurn[] = [],
+    projectContext?: ChatProjectContext,
+    timeoutMs: number = 14000
+  ): Promise<ChatbotResponsePayload> {
+    const cleanMsg = (message || '').trim();
+    if (!cleanMsg) {
+      throw new Error('Please enter a question before sending.');
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch('/api/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({ message: cleanMsg, history, projectContext }),
+      });
+
+      if (!response.ok) {
+        if (response.status === 429) {
+          return {
+            reply:
+              'The AI service is currently rate-limited. Please wait a moment and try again, or use the interactive calculator directly.',
+            isAiGenerated: false,
+            provider: 'client_offline_fallback',
+            modelIdentifier: 'rate_limit_guard',
+            hasApiKey: true,
+            fallbackReason: 'rate_limit',
+            error: 'HTTP 429 Rate Limit',
+          };
+        }
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.error || `Server error (${response.status})`);
+      }
+
+      const data = await response.json();
+      return {
+        reply: data.reply,
+        isAiGenerated: Boolean(data.isAiGenerated),
+        provider: data.provider || 'deterministic_fallback',
+        modelIdentifier: data.modelIdentifier || 'unknown',
+        hasApiKey: Boolean(data.hasApiKey),
+        fallbackReason: data.fallbackReason,
+        suggestedActions: data.suggestedActions,
+      };
+    } catch (err: any) {
+      const isTimeout = err?.name === 'AbortError' || err?.message === 'REQUEST_TIMEOUT';
+      const ctxCity = projectContext?.cityName || 'your selected city';
+      const ctxArea = projectContext?.builtUpAreaSqFt
+        ? `${projectContext.builtUpAreaSqFt.toLocaleString('en-IN')} sq. ft.`
+        : 'your built-up area';
+      return {
+        reply: isTimeout
+          ? `Request timed out while waiting for the AI backend. You can continue using Buildzy's deterministic pricing engine and quantity calculators directly for ${ctxArea} in ${ctxCity}.`
+          : `Unable to reach the backend AI endpoint (/api/ai/chat) right now. Please verify the backend server is running, or explore the deterministic estimator on /plan-project and comparison matrix on /compare.`,
+        isAiGenerated: false,
+        provider: 'client_offline_fallback',
+        modelIdentifier: 'client_error_handler',
+        hasApiKey: false,
+        fallbackReason: isTimeout ? 'timeout' : 'network_unreachable',
+        error: err?.message || 'Backend unreachable',
+        suggestedActions: [
+          { label: 'Plan Project', route: '/plan-project' },
+          { label: 'Compare Tiers', route: '/compare' },
+        ],
+      };
+    } finally {
+      clearTimeout(timer);
+    }
+  },
   /**
    * Async interpretation that calls the backend Gemini API server with transparent deterministic fallback.
    */

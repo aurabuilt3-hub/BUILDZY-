@@ -10,7 +10,8 @@ import {
   ArrowRight,
   Sparkles,
   LogIn,
-  LogOut
+  LogOut,
+  ShieldCheck
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 
@@ -86,7 +87,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E3EAF4] transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div className="site-container h-20 flex items-center justify-between">
           
           {/* Logo */}
           <Link 
@@ -161,8 +162,23 @@ export const Navbar: React.FC = () => {
               }`}
             >
               <CalendarCheck className="w-4 h-4 text-slate-400 shrink-0" />
-              <span>Dashboard</span>
+              <span>{user.role === 'contractor' ? 'Contractor Hub' : 'Dashboard'}</span>
             </Link>
+
+            {/* Admin Hub Link (when in admin role) */}
+            {user.role === 'admin' && (
+              <Link
+                to="/admin"
+                className={`px-2.5 xl:px-3 py-2 rounded-xl text-xs xl:text-sm font-bold transition-all whitespace-nowrap flex items-center gap-1.5 h-10 ${
+                  isActive('/admin')
+                    ? 'text-purple-700 bg-purple-100 shadow-xs'
+                    : 'text-purple-600 hover:text-purple-900 hover:bg-purple-50'
+                }`}
+              >
+                <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0" />
+                <span>Admin Hub</span>
+              </Link>
+            )}
           </nav>
 
           {/* Right Action Buttons (Desktop lg+) */}
@@ -313,6 +329,19 @@ export const Navbar: React.FC = () => {
                     </span>
                   )}
                 </Link>
+
+                {user.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="px-3.5 py-3 rounded-xl text-base font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 flex items-center justify-between min-h-[48px]"
+                  >
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-5 h-5 text-purple-600" />
+                      <span>Admin Command Center</span>
+                    </div>
+                  </Link>
+                )}
 
                 <Link
                   to="/profile"

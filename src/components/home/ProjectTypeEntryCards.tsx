@@ -72,7 +72,7 @@ export const ProjectTypeEntryCards: React.FC = () => {
 
   return (
     <section className="py-12 sm:py-16 lg:py-20 bg-white border-b border-[#E3EAF4]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">

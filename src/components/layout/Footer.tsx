@@ -9,7 +9,7 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-white border-t border-[#E3EAF4] pt-12 sm:pt-14 pb-12 mt-12 sm:mt-16 text-slate-600">
       {/* Demo helper pill */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12">
+      <div className="site-container mb-12">
         <div className="bg-brand-50/60 border border-brand-100 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 flex items-center justify-center flex-shrink-0">
@@ -39,7 +39,7 @@ export const Footer: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="site-container">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
           
           {/* Brand Column */}
@@ -59,15 +59,15 @@ export const Footer: React.FC = () => {
             <div className="flex flex-col gap-2 text-xs text-slate-500">
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-brand-500" />
-                <span>Headquarters: 450 Mission St, San Francisco, CA</span>
+                <span>Headquarters: Buildzy Tech Hub, Outer Ring Road, Bellandur, Bengaluru, Karnataka 560103</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-brand-500" />
-                <span>Customer Care: +1 (800) 555-BUILD</span>
+                <span>Pan-India Toll Free: 1800-120-BUILD (1800 120 28453)</span>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-brand-500" />
-                <span>General Enquiries: support@buildzy.platform</span>
+                <span>Support: support@buildzy.in</span>
               </div>
             </div>
           </div>

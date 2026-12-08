@@ -1,4 +1,31 @@
 {
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), payment=(self 'https://checkout.razorpay.com')"
+        }
+      ]
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/health",
@@ -7,6 +34,22 @@
     {
       "source": "/api/ai/interpret-scope",
       "destination": "/api/ai/interpret-scope"
+    },
+    {
+      "source": "/api/ai/chat",
+      "destination": "/api/ai/chat"
+    },
+    {
+      "source": "/api/payments/create-order",
+      "destination": "/api/payments/create-order"
+    },
+    {
+      "source": "/api/payments/verify",
+      "destination": "/api/payments/verify"
+    },
+    {
+      "source": "/api/payments/webhook",
+      "destination": "/api/payments/webhook"
     },
     {
       "source": "/((?!api/).*)",

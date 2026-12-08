@@ -16,11 +16,15 @@ export interface CityPricingConfig {
 export interface ConstructionTierConfig {
   tier: ConstructionTier;
   name: string;
+  displayLabel?: string;
   tagline: string;
   baseRatePerSqFt: number; // in INR
   idealFor: string;
   specifications: {
     structure: string;
+    cement: string;
+    steel: string;
+    brickBlock: string;
     flooring: string;
     doorsWindows: string;
     electrical: string;
@@ -28,8 +32,26 @@ export interface ConstructionTierConfig {
     painting: string;
     kitchen: string;
   };
+  labourInclusions?: string;
+  exclusions?: string[];
   sampleBrands: string[];
   warrantyYears: number;
+}
+
+export type PriceDataStatus = 'synthetic_demo' | 'market_reference' | 'provider_submitted' | 'verified_live';
+export type PriceConfidenceStatus = 'high' | 'medium' | 'indicative';
+
+export interface PriceProvenance {
+  minRateINR?: number;
+  maxRateINR?: number;
+  referenceRateINR?: number;
+  currency: 'INR';
+  sourceName: string;
+  sourceUrl?: string;
+  sourceDate: string;
+  lastReviewedDate: string;
+  dataStatus: PriceDataStatus;
+  confidence: PriceConfidenceStatus;
 }
 
 export interface MaterialRateItem {
@@ -38,10 +60,20 @@ export interface MaterialRateItem {
   category: 'Cement' | 'Steel' | 'Sand' | 'Aggregate' | 'Bricks' | 'Paint' | 'Tiles' | 'Electrical' | 'Plumbing';
   standardUnit: string;
   baseRateINR: number;
+  minRateINR?: number;
+  maxRateINR?: number;
+  referenceRateINR?: number;
+  currency?: 'INR';
   hsnCode?: string;
   gstRate: number; // e.g. 0.18 or 0.28
   commonBrands?: string[];
   notes?: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  sourceDate?: string;
+  lastReviewedDate?: string;
+  dataStatus?: PriceDataStatus;
+  confidence?: PriceConfidenceStatus;
 }
 
 export interface LabourRateItem {
@@ -51,7 +83,16 @@ export interface LabourRateItem {
   skillLevel: 'Skilled' | 'Semi-Skilled' | 'Unskilled';
   dailyRateINR: number; // 8-hour shift in INR
   hourlyRateINR: number;
+  minRateINR?: number;
+  maxRateINR?: number;
+  currency?: 'INR';
   crewRecommendation?: string;
+  sourceName?: string;
+  sourceUrl?: string;
+  sourceDate?: string;
+  lastReviewedDate?: string;
+  dataStatus?: PriceDataStatus;
+  confidence?: PriceConfidenceStatus;
 }
 
 export interface ContractorBidComparison {

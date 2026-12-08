@@ -13,7 +13,7 @@ export const authService = {
     return session;
   },
 
-  async signUp(email: string, password: string, fullName: string, role: 'customer' | 'contractor' = 'customer'): Promise<AuthResponse> {
+  async signUp(email: string, password: string, fullName: string, role: 'customer' | 'contractor' | 'worker' | 'admin' = 'customer'): Promise<AuthResponse> {
     if (!isSupabaseConfigured) {
       return { data: null, error: 'Supabase is not configured. Running in Demo Mode.' };
     }

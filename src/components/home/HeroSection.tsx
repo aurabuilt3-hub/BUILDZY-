@@ -17,7 +17,7 @@ export const HeroSection: React.FC = () => {
   const navigate = useNavigate();
   const [heroCityId, setHeroCityId] = useState('mumbai');
   const [heroArea, setHeroArea] = useState(1800);
-  const [heroTier, setHeroTier] = useState<'Standard' | 'Premium'>('Standard');
+  const [heroTier, setHeroTier] = useState<'Basic' | 'Standard' | 'Premium' | 'Luxury'>('Standard');
 
   // Interactive live estimate preview right in hero
   const previewEstimate = calculateConstructionEstimate(heroArea, heroTier, heroCityId);
@@ -28,11 +28,11 @@ export const HeroSection: React.FC = () => {
       <div className="absolute top-0 right-1/4 w-96 h-96 bg-brand-400/10 rounded-full blur-3xl -z-10 pointer-events-none" />
       <div className="absolute top-40 left-10 w-72 h-72 bg-brand-500/5 rounded-full blur-2xl -z-10 pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+      <div className="site-container">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           
           {/* Left Column: Integrated Narrative & Core CTAs */}
-          <div className="lg:col-span-7 flex flex-col justify-center">
+          <div className="lg:col-span-7 flex flex-col justify-center pt-1 lg:pt-2">
             
             {/* Integrated badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-200 text-brand-700 text-xs font-semibold w-fit mb-4 shadow-xs">
@@ -41,13 +41,13 @@ export const HeroSection: React.FC = () => {
             </div>
 
             {/* Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-5.5xl font-extrabold text-navy-900 tracking-tight leading-[1.14] mb-4 sm:mb-5">
+            <h1 className="text-3xl sm:text-5xl lg:text-5.5xl font-extrabold text-navy-900 tracking-tight leading-[1.14] mb-4 sm:mb-5 max-w-3xl">
               Everything Your Home Project Needs.{' '}
               <span className="text-gradient drop-shadow-xs block sm:inline">In One Place.</span>
             </h1>
 
             {/* Supporting Description */}
-            <p className="text-base sm:text-lg lg:text-xl text-slate-600 font-normal leading-relaxed max-w-2xl mb-7">
+            <p className="text-base sm:text-lg lg:text-xl text-slate-600 font-normal leading-relaxed max-w-2xl xl:max-w-3xl mb-7">
               Plan construction, renovation, or repairs. Estimate costs, compare professionals, source materials, and manage the work from one connected workspace.
             </p>
 
@@ -166,29 +166,26 @@ export const HeroSection: React.FC = () => {
                     <Calculator className="w-3.5 h-3.5 text-brand-500" />
                     Indicative Budget Calibration:
                   </span>
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setHeroTier('Standard')}
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${
-                        heroTier === 'Standard'
-                          ? 'bg-brand-500 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      Standard
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeroTier('Premium')}
-                      className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${
-                        heroTier === 'Premium'
-                          ? 'bg-brand-500 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                      }`}
-                    >
-                      Premium
-                    </button>
+                  <div className="flex gap-1 flex-wrap">
+                    {([
+                      { id: 'Basic', label: 'Basic' },
+                      { id: 'Standard', label: 'Standard' },
+                      { id: 'Premium', label: 'Premium' },
+                      { id: 'Luxury', label: 'Pro' },
+                    ] as const).map((t) => (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setHeroTier(t.id)}
+                        className={`text-[11px] font-bold px-2 py-0.5 rounded-md transition-colors ${
+                          heroTier === t.id
+                            ? 'bg-brand-500 text-white'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
                   </div>
                 </div>
 

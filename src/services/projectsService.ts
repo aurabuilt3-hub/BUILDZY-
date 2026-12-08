@@ -48,14 +48,14 @@ export const projectsService = {
               name: row.contractor.business_name,
               company: row.contractor.business_name,
               avatar: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?w=300&auto=format&fit=crop&q=80',
-              phone: '+1 (555) 302-8491',
+              phone: '+91 98201 44521',
               rating: Number(row.contractor.rating) || 4.9,
             }
           : {
-              name: 'Apex Infra Projects',
-              company: 'Apex Infra Projects',
+              name: 'Apex Heritage Builders',
+              company: 'Apex Heritage Group India',
               avatar: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?w=300&auto=format&fit=crop&q=80',
-              phone: '+1 (555) 302-8491',
+              phone: '+91 98201 44521',
               rating: 4.9,
             },
         milestones: (row.milestones || []).map((m: any) => ({

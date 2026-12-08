@@ -1,5 +1,56 @@
 import type { Professional, Project, Booking, ServiceItem } from '../types';
 
+export const PROJECT_CATEGORIES = [
+  { id: 'New Home Construction', label: 'New Home Construction', desc: 'Ground-up independent villa or duplex', group: 'Construction', baseMonthsPer1000SqFt: 4.2, defaultRateFactor: 1.0 },
+  { id: 'Home Renovation', label: 'Home Renovation', desc: 'Full apartment or house civil remodel', group: 'Renovation', baseMonthsPer1000SqFt: 2.2, defaultRateFactor: 0.65 },
+  { id: 'Interior Design', label: 'Interior Design', desc: 'False ceiling, wardrobes & space styling', group: 'Interiors', baseMonthsPer1000SqFt: 1.8, defaultRateFactor: 0.55 },
+  { id: 'Kitchen Renovation', label: 'Kitchen Renovation', desc: 'Modular kitchen, granite counter & plumbing', group: 'Renovation', baseMonthsPer1000SqFt: 1.0, defaultRateFactor: 0.45 },
+  { id: 'Bathroom Renovation', label: 'Bathroom Renovation', desc: 'Waterproofing, vitrified tiles & sanitaryware', group: 'Renovation', baseMonthsPer1000SqFt: 0.8, defaultRateFactor: 0.42 },
+  { id: 'Floor Extension', label: 'Floor Extension', desc: 'Additional floor slab above existing roof', group: 'Construction', baseMonthsPer1000SqFt: 3.4, defaultRateFactor: 0.88 },
+  { id: 'Structural Modification', label: 'Structural Modification', desc: 'Beam strengthening, column retrofits & spans', group: 'Construction', baseMonthsPer1000SqFt: 2.0, defaultRateFactor: 0.72 },
+  { id: 'Plumbing Work', label: 'Plumbing Work', desc: 'CPVC supply, SWR drainage & overhead tank', group: 'MEP', baseMonthsPer1000SqFt: 0.6, defaultRateFactor: 0.22 },
+  { id: 'Electrical Work', label: 'Electrical Work', desc: 'Concealed FR wiring, MCB panel & smart switches', group: 'MEP', baseMonthsPer1000SqFt: 0.6, defaultRateFactor: 0.22 },
+  { id: 'Painting', label: 'Painting', desc: 'Putty leveling, primer & 2-coat emulsion', group: 'Finishing', baseMonthsPer1000SqFt: 0.5, defaultRateFactor: 0.16 },
+  { id: 'Flooring', label: 'Flooring', desc: 'Vitrified tiles, Italian marble & skirting', group: 'Finishing', baseMonthsPer1000SqFt: 0.7, defaultRateFactor: 0.28 },
+  { id: 'Other Custom Work', label: 'Other Custom Work', desc: 'Waterproofing, compound wall or custom civil', group: 'Custom', baseMonthsPer1000SqFt: 1.4, defaultRateFactor: 0.5 },
+] as const;
+
+export const ADDITIONAL_WORK_ITEMS = [
+  'Waterproofing & Terrace Heat-Proofing',
+  'Modular Kitchen & Wardrobes',
+  'False Ceiling & Cove Lighting',
+  'Vastu Shastra Spatial Alignment',
+  'Rainwater Harvesting Sump',
+  'Compound Wall & Main Sliding Gate',
+  'Solar Rooftop Conduit Prep',
+  'UPVC Double-Glazed Soundproof Windows',
+  'Lift Shaft / Home Elevator Provision',
+] as const;
+
+export const VIZAG_LOCALITIES = [
+  { name: 'MVP Colony', pinCode: '530017' },
+  { name: 'Madhurawada', pinCode: '530048' },
+  { name: 'Seethammadhara', pinCode: '530013' },
+  { name: 'Rushikonda', pinCode: '530045' },
+  { name: 'Gajuwaka', pinCode: '530026' },
+  { name: 'Siripuram', pinCode: '530003' },
+  { name: 'Dwaraka Nagar', pinCode: '530016' },
+  { name: 'Beach Road / Pandurangapuram', pinCode: '530002' },
+  { name: 'NAD Junction', pinCode: '530009' },
+  { name: 'Kurmannapalem', pinCode: '530046' },
+] as const;
+
+export const CITY_DEFAULT_DETAILS: Record<string, { locality: string; pinCode: string; address: string }> = {
+  visakhapatnam: { locality: 'MVP Colony', pinCode: '530017', address: 'Plot 14, Sector 3, MVP Colony, Visakhapatnam, Andhra Pradesh' },
+  vijayawada: { locality: 'Benz Circle', pinCode: '520010', address: 'Plot 28, Patamata, Near Benz Circle, Vijayawada, Andhra Pradesh' },
+  hyderabad: { locality: 'Jubilee Hills', pinCode: '500033', address: 'Plot 45, Road No. 12, Jubilee Hills, Hyderabad, Telangana' },
+  bengaluru: { locality: 'Indiranagar', pinCode: '560038', address: 'Plot 112, HAL 2nd Stage, Indiranagar, Bengaluru, Karnataka' },
+  mumbai: { locality: 'Thane West', pinCode: '400607', address: 'Plot 42, Sector 5, Hiranandani Estate, Thane, Mumbai MMR' },
+  chennai: { locality: 'Anna Nagar', pinCode: '600040', address: 'Plot 19, 2nd Avenue, Anna Nagar, Chennai, Tamil Nadu' },
+  'delhi-ncr': { locality: 'DLF Phase 2', pinCode: '122002', address: 'Plot 14, Block L, DLF Phase 2, Gurugram, Delhi NCR' },
+  pune: { locality: 'Baner', pinCode: '411045', address: 'Plot 88, Balewadi High Street Road, Baner, Pune, Maharashtra' },
+};
+
 export const SERVICE_CATEGORIES = [
   {
     id: 'labour',
@@ -216,9 +267,60 @@ export const MOCK_PROFESSIONALS: Professional[] = [
     projectRateRange: '₹2,950 - ₹3,600 / sq. ft',
     area: 'Mumbai & MMR, Pune',
     availability: 'Available This Week',
-    avatar: 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400&auto=format&fit=crop&q=80',
+    avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&auto=format&fit=crop&q=80',
     tier: 'Premium',
     verified: true,
+    isDemoProfile: true,
+    serviceAreas: ['Mumbai MMR', 'Thane', 'Navi Mumbai', 'Pune'],
+    categories: ['New Home Construction', 'Floor Extension', 'Structural Modification'],
+    certifications: ['RERA Registered Builder (Demo Record)', 'ISO 9001:2015 Civil QC', 'SEZ Zone-III Seismic Compliance'],
+    verificationDetails: {
+      statusLabel: 'Manually Reviewed (Demo Showcase)',
+      method: 'Administrative document review — not live government API verified',
+      gstinStatus: '27AAAC1024K1Z5 (Illustrative Demo)',
+      reraInfo: 'Applicable for turnkey builds > 500 sq.m / 8 units',
+      note: 'Displayed verification badge, ratings, and past builds represent illustrative Buildzy demonstration data.'
+    },
+    portfolio: [
+      {
+        id: 'port-1',
+        title: 'Seaside 3BHK Courtyard Villa',
+        location: 'Alibaug, Maharashtra',
+        areaSqFt: 2800,
+        completedYear: '2025',
+        summary: 'Earthquake-resistant G+1 RCC villa with passive cooling shafts and exposed laterite cladding.',
+        imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'port-2',
+        title: 'Hiranandani Terrace Duplex',
+        location: 'Thane West, Mumbai MMR',
+        areaSqFt: 2400,
+        completedYear: '2026',
+        summary: 'Full turnkey civil build with Italian marble foyer and double-height living pergola.',
+        imageUrl: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev-p1-1',
+        authorName: 'Vikram Malhotra',
+        location: 'Thane West, Mumbai',
+        rating: 4.9,
+        date: 'Oct 2026',
+        comment: 'Cube curing logs and daily site photos kept our family informed without needing weekly visits.',
+        projectType: 'New Home Construction'
+      },
+      {
+        id: 'rev-p1-2',
+        authorName: 'Meera Nair',
+        location: 'Bandra, Mumbai',
+        rating: 4.8,
+        date: 'Aug 2026',
+        comment: 'Zero hidden extras beyond documented change orders.',
+        projectType: 'Floor Extension'
+      }
+    ],
     skills: ['Turnkey Construction', 'Structural Engineering', 'Smart Home Integration', 'LEED Green Certified', 'RERA Compliant'],
     completedProjects: 88,
     phone: '+91 98201 44521',
@@ -261,6 +363,39 @@ export const MOCK_PROFESSIONALS: Professional[] = [
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
     tier: 'Balanced',
     verified: true,
+    isDemoProfile: true,
+    serviceAreas: ['Bengaluru', 'Hyderabad', 'Chennai', 'Visakhapatnam'],
+    categories: ['New Home Construction', 'Home Renovation', 'Floor Extension', 'Interior Design'],
+    certifications: ['Structural PE Civil License', 'CPWD Grade Class-II Contractor (Demo)'],
+    verificationDetails: {
+      statusLabel: 'Manually Reviewed (Demo Showcase)',
+      method: 'Administrative document review — not live government API verified',
+      gstinStatus: '29AAACV2091K1Z8 (Illustrative Demo)',
+      reraInfo: 'Applicable on projects exceeding statutory RERA thresholds',
+      note: 'All demonstration badges, reviews, and historical figures represent sample marketplace profiles.'
+    },
+    portfolio: [
+      {
+        id: 'port-3',
+        title: 'Indiranagar 2-Storey Residence',
+        location: 'Bengaluru, Karnataka',
+        areaSqFt: 2200,
+        completedYear: '2025',
+        summary: 'AAC block insulated construction completed in 8.5 months with rainwater harvesting sump.',
+        imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev-p2-1',
+        authorName: 'Karthik Reddy',
+        location: 'Jubilee Hills, Hyderabad',
+        rating: 4.8,
+        date: 'Sep 2026',
+        comment: 'Reliable site supervision and clear milestone breakup before every payment.',
+        projectType: 'Home Renovation'
+      }
+    ],
     skills: ['RCC Foundations', 'Fast-Track Construction', 'Brick & AAC Block Work', 'Waterproofing Systems'],
     completedProjects: 64,
     phone: '+91 98450 78219',
@@ -405,6 +540,162 @@ export const MOCK_PROFESSIONALS: Professional[] = [
     phone: '+91 97690 41189',
     email: 'rameshwar@yadavlabour.com',
     bio: 'Highly disciplined team of 10 certified masons and skilled helpers. Capable of scaling from 1-day patch repairs to multi-week site masonry.',
+  },
+  {
+    id: 'pro-7',
+    name: 'Coastal Andhra Builders & Infra',
+    title: 'Senior Civil Contractor (Vizag & Coastal AP)',
+    trade: 'Turnkey Construction & Cyclone-Resilient Villas',
+    companyName: 'Coastal Andhra Infra Pvt. Ltd.',
+    rating: 4.85,
+    reviewCount: 73,
+    experienceYears: 14,
+    hourlyRate: 700,
+    dailyRate: 4400,
+    projectRateRange: '₹1,880 - ₹2,650 / sq. ft',
+    area: 'Visakhapatnam (MVP Colony, Madhurawada, Rushikonda), Vijayawada',
+    availability: 'Available This Week',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+    tier: 'Balanced',
+    verified: true,
+    isDemoProfile: true,
+    serviceAreas: ['Visakhapatnam', 'MVP Colony', 'Madhurawada', 'Seethammadhara', 'Rushikonda', 'Gajuwaka', 'Vijayawada'],
+    categories: ['New Home Construction', 'Home Renovation', 'Floor Extension', 'Structural Modification', 'Flooring', 'Other Custom Work'],
+    certifications: ['GVMC Registered Structural Contractor (Demo)', 'Coastal Anti-Corrosion Rebar Specialist'],
+    verificationDetails: {
+      statusLabel: 'Manually Reviewed (Demo Showcase)',
+      method: 'Administrative document review — not live government API verified',
+      gstinStatus: '37AAACC4812M1Z2 (Illustrative Demo)',
+      reraInfo: 'AP-RERA registration verified only for commercial/multi-unit developments',
+      note: 'All ratings, verification notes, and past projects are illustrative demo records.'
+    },
+    portfolio: [
+      {
+        id: 'port-7-1',
+        title: 'Bay-View G+2 Independent Residence',
+        location: 'Rushikonda, Visakhapatnam',
+        areaSqFt: 3100,
+        completedYear: '2026',
+        summary: 'Cyclone-braced coastal RCC structure with epoxy-coated Fe-550D rebar and salt-resistant exterior elastomeric coat.',
+        imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80'
+      },
+      {
+        id: 'port-7-2',
+        title: 'MVP Colony Duplex Extension',
+        location: 'MVP Colony, Visakhapatnam',
+        areaSqFt: 1650,
+        completedYear: '2025',
+        summary: 'Added second floor slab above existing 15-year house after non-destructive rebound hammer strength audit.',
+        imageUrl: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev-p7-1',
+        authorName: 'Srinivas Rao V.',
+        location: 'MVP Colony, Visakhapatnam',
+        rating: 4.9,
+        date: 'Oct 2026',
+        comment: 'Understands Vizag coastal humidity and recommended anti-corrosion cement & CRS steel without upselling.',
+        projectType: 'New Home Construction'
+      }
+    ],
+    skills: ['Coastal Cyclone RCC', 'Fe-550D CRS Steel', 'GVMC Plan Execution', 'Floor Extensions', 'Terrace Waterproofing'],
+    completedProjects: 58,
+    phone: '+91 89127 54321',
+    email: 'projects@coastalandhrabuilders.in',
+    bio: 'Visakhapatnam-based civil engineering contractor specializing in coastal-grade independent homes, duplex floor additions, and salt-air waterproofing systems.',
+    quotationSample: {
+      scope: [
+        'Complete GVMC-compliant structural drawings & excavation in Vizag red-soil / rocky strata',
+        'Vizag Steel (RINL) / Tata Tiscon CRS Fe-550D corrosion-resistant TMT rebar',
+        'Ramco / UltraTech WeatherPro PSC cement for coastal sulphate durability',
+        'Dr. Fixit / Fosroc terrace & wet-area 2-coat waterproofing membrane',
+        'Vitrified 800x800mm Kajaria flooring & Finolex FR-LSH concealed wiring'
+      ],
+      exclusions: [
+        'GVMC municipal approval fee & APEPDCL three-phase service transformer deposit',
+        'Borewell casing depth beyond 220 feet'
+      ],
+      materialsIncluded: true,
+      materialsDetails: 'Coastal Grade: Vizag Steel CRS 550D, UltraTech WeatherPro, Ashirvad CPVC, Asian Paints Apex Ultima.',
+      durationEstimate: '7.5 - 9 Months',
+      warranty: '10 Years Structural + 3 Years Coastal Seepage Warranty',
+      indicativePrice: 4850000,
+    }
+  },
+  {
+    id: 'pro-8',
+    name: 'Waltair Interiors & Turnkey Renovations',
+    title: 'Interior, Kitchen & Remodeling Specialist (Vizag)',
+    trade: 'Renovation, Modular Kitchens, Painting & Flooring',
+    companyName: 'Waltair Design & Build Studio',
+    rating: 4.82,
+    reviewCount: 47,
+    experienceYears: 9,
+    hourlyRate: 580,
+    dailyRate: 3600,
+    projectRateRange: '₹1,250 - ₹1,950 / sq. ft',
+    area: 'Visakhapatnam (Siripuram, Seethammadhara, Dwaraka Nagar, Beach Road)',
+    availability: 'Available Today',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=400&auto=format&fit=crop&q=80',
+    tier: 'Balanced',
+    verified: true,
+    isDemoProfile: true,
+    serviceAreas: ['Visakhapatnam', 'Siripuram', 'Seethammadhara', 'Dwaraka Nagar', 'Beach Road', 'Madhurawada'],
+    categories: ['Home Renovation', 'Interior Design', 'Kitchen Renovation', 'Bathroom Renovation', 'Painting', 'Flooring', 'Plumbing Work', 'Electrical Work'],
+    certifications: ['BWP Marine Ply Certified Partner', 'Asian Paints Safe Painting Contractor (Demo)'],
+    verificationDetails: {
+      statusLabel: 'Manually Reviewed (Demo Showcase)',
+      method: 'Administrative document review — not live government API verified',
+      gstinStatus: '37AAACW7104L1Z9 (Illustrative Demo)',
+      reraInfo: 'Exempt (Interior renovation / non-promoter trade contractor)',
+      note: 'Verification badges and project reviews shown here are illustrative demonstration data.'
+    },
+    portfolio: [
+      {
+        id: 'port-8-1',
+        title: '3BHK Sea-Facing Kitchen & Flooring Overhaul',
+        location: 'Pandurangapuram, Visakhapatnam',
+        areaSqFt: 1600,
+        completedYear: '2026',
+        summary: 'Replaced damp teak cabinetry with BWR HDHMR modular shutters and laid 800x1600mm Kajaria Italian-finish tiles.',
+        imageUrl: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&fit=crop&q=80'
+      }
+    ],
+    reviews: [
+      {
+        id: 'rev-p8-1',
+        authorName: 'Lakshmi Prasanna',
+        location: 'Seethammadhara, Visakhapatnam',
+        rating: 4.8,
+        date: 'Sep 2026',
+        comment: 'Finished our complete kitchen and two bathroom waterproof retrofits in 38 days without messing up neighboring rooms.',
+        projectType: 'Kitchen Renovation'
+      }
+    ],
+    skills: ['Modular Kitchens', 'Italian & Vitrified Tiling', 'Gypsum False Ceiling', 'Bathroom Retrofits', 'Royale Painting'],
+    completedProjects: 74,
+    phone: '+91 89125 88910',
+    email: 'studio@waltairinteriors.in',
+    bio: 'Visakhapatnam renovation and interior studio focused on dust-controlled apartment remodeling, marine-grade kitchens, waterproofing, and precision tiling.',
+    quotationSample: {
+      scope: [
+        'Safe debris removal & protective floor sheet masking for occupied flats',
+        'Century BWR / Action Tesa HDHMR modular kitchen with Hettich soft-close hardware',
+        'Bathroom retiling & epoxy joint grouting with 24-hour flood test certificate',
+        '2-coat Birla White putty + primer + Asian Paints Royale Luxury Emulsion'
+      ],
+      exclusions: [
+        'Built-in hob, chimney & refrigerator white goods',
+        'Society elevator caution deposit'
+      ],
+      materialsIncluded: true,
+      materialsDetails: 'Turnkey Interior: HDHMR Marine Grade, Kajaria Eternity Tiles, Jaquar Sanitary, Asian Paints Royale.',
+      durationEstimate: '6 - 8 Weeks',
+      warranty: '5 Years Hardware + 2 Years Workmanship Warranty',
+      indicativePrice: 1850000,
+    }
   }
 ];
 
@@ -413,9 +704,22 @@ export const MOCK_PROJECTS: Project[] = [
     id: 'proj-101',
     title: 'Modern 3BHK Eco Villa Construction',
     type: 'New Residential Construction (2,400 sq. ft)',
+    category: 'New Home Construction',
     location: 'Hiranandani Estate, Sector 4, Thane, Mumbai MMR',
+    cityId: 'mumbai',
+    pinCode: '400607',
+    customDescription: 'G+1 eco-friendly 3BHK residential villa with rainwater harvesting pit, 800x1600mm vitrified flooring, and concealed solar inverter cabling.',
+    selectedWorkItems: ['Rainwater Harvesting Sump', 'Solar Rooftop Conduit Prep', 'Waterproofing & Terrace Heat-Proofing'],
+    floorConfigLabel: 'Ground + 1 Floor',
+    floorAreas: [
+      { floorName: 'Ground Floor', areaSqFt: 1300 },
+      { floorName: 'First Floor', areaSqFt: 1100 }
+    ],
+    builtUpAreaSqFt: 2400,
     startDate: '12 Aug 2026',
-    estimatedCompletion: '28 Feb 2027',
+    estimatedCompletion: '10 Mar 2027 (Indicative)',
+    estimatedDurationDays: 210,
+    currentStage: 'External Masonry & Conduit Concealment',
     progressPercentage: 62,
     budgetEstimated: 7560000,
     agreedQuotation: 7420000,
@@ -425,7 +729,7 @@ export const MOCK_PROJECTS: Project[] = [
     contractor: {
       name: 'Apex Heritage Builders',
       company: 'Apex Heritage Group India Pvt. Ltd.',
-      avatar: 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=400&auto=format&fit=crop&q=80',
+      avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&auto=format&fit=crop&q=80',
       phone: '+91 98201 44521',
       rating: 4.9,
     },
@@ -508,14 +812,14 @@ export const MOCK_PROJECTS: Project[] = [
         id: 'p-2',
         title: 'AAC Block masonry walls on east elevation',
         date: '04 Oct 2026',
-        imageUrl: 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?w=800&auto=format&fit=crop&q=80',
+        imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&auto=format&fit=crop&q=80',
         milestoneTitle: 'External Masonry'
       },
       {
         id: 'p-3',
         title: 'Ground level plinth beam poured and cured',
         date: '22 Sep 2026',
-        imageUrl: 'https://images.unsplash.com/photo-1581094794329-c8112a89af12?w=800&auto=format&fit=crop&q=80',
+        imageUrl: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&auto=format&fit=crop&q=80',
         milestoneTitle: 'Foundation'
       },
       {
@@ -524,6 +828,22 @@ export const MOCK_PROJECTS: Project[] = [
         date: '09 Oct 2026',
         imageUrl: 'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800&auto=format&fit=crop&q=80',
         milestoneTitle: 'Conduit Concealment'
+      }
+    ],
+    delayNotifications: [
+      {
+        id: 'dly-101',
+        milestoneId: 'm-4',
+        milestoneTitle: 'Flooring, Tiling & Waterproofing',
+        reasonCategory: 'Material Delivery Delay',
+        originalTargetDate: '20 Dec 2026',
+        revisedExpectedDate: '30 Dec 2026',
+        delayDays: 10,
+        message: 'Project Update: Your flooring work is taking longer than initially estimated due to a material delivery delay on the 800x1600mm vitrified tile batch. The expected completion date has been revised. Please review your updated project schedule.',
+        milestoneStatus: 'Upcoming (Material Transit)',
+        reportedBy: 'Apex Heritage Builders (Site Ops)',
+        createdAt: '08/12/2026',
+        acknowledged: false
       }
     ]
   },

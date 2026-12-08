@@ -35,7 +35,7 @@ export const providersService = {
         verified: row.verified,
         skills: row.skills || [],
         completedProjects: row.completed_projects || 0,
-        phone: '+1 (555) 302-8491',
+        phone: '+91 98201 44521',
         email: 'contact@buildzy-provider.com',
         bio: row.bio || '',
       }));

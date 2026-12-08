@@ -384,7 +384,7 @@ export const BookServicePage: React.FC = () => {
                       type="text"
                       value={locationAddress}
                       onChange={(e) => setLocationAddress(e.target.value)}
-                      placeholder="e.g. 128 Willow Creek Way, North District"
+                      placeholder="e.g. Flat 302, Sai Residency, MVP Colony, Visakhapatnam"
                       className={`w-full pl-10 pr-3.5 py-2.5 bg-[#F8FBFF] border ${errors.locationAddress ? 'border-rose-400' : 'border-[#E3EAF4]'} rounded-xl text-sm font-medium text-navy-900`}
                     />
                   </div>

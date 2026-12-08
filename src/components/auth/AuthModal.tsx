@@ -18,7 +18,7 @@ export const AuthModal: React.FC = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [role, setRole] = useState<'customer' | 'contractor'>('customer');
+  const [role, setRole] = useState<'customer' | 'contractor' | 'worker'>('customer');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -57,7 +57,7 @@ export const AuthModal: React.FC = () => {
     }
   };
 
-  const handleDemoSignIn = (selectedRole: 'customer' | 'contractor') => {
+  const handleDemoSignIn = (selectedRole: 'customer' | 'contractor' | 'admin') => {
     demoSignIn(selectedRole);
     closeAuthModal();
   };
@@ -148,7 +148,7 @@ export const AuthModal: React.FC = () => {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Sarah Jenkins"
+                    placeholder="e.g. Vikram Malhotra"
                     className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-[#E3EAF4] text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"
                   />
                 </div>
@@ -245,31 +245,39 @@ export const AuthModal: React.FC = () => {
             )}
           </button>
 
-          {/* Quick Demo Login Option for College Lab Presentation */}
-          <div className="pt-3 border-t border-[#E3EAF4]">
-            <div className="text-center text-xs text-slate-400 font-medium mb-2.5 flex items-center justify-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Lab Presentation Instant Shortcuts</span>
+            {/* Quick Demo Login Option for College Lab Presentation */}
+            <div className="pt-3 border-t border-[#E3EAF4]">
+              <div className="text-center text-xs text-slate-400 font-medium mb-2.5 flex items-center justify-center gap-2">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Lab Presentation Instant Shortcuts</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleDemoSignIn('customer')}
+                  className="py-2 px-2 text-[11px] font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex flex-col items-center justify-center gap-1 text-center"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Homeowner</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDemoSignIn('contractor')}
+                  className="py-2 px-2 text-[11px] font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex flex-col items-center justify-center gap-1 text-center"
+                >
+                  <HardHat className="w-3.5 h-3.5 text-brand-600" />
+                  <span>Contractor</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDemoSignIn('admin')}
+                  className="py-2 px-2 text-[11px] font-semibold rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 transition-colors flex flex-col items-center justify-center gap-1 text-center border border-brand-200"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
+                  <span>Admin Hub</span>
+                </button>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoSignIn('customer')}
-                className="py-2 px-3 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center gap-1.5"
-              >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Demo Homeowner</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoSignIn('contractor')}
-                className="py-2 px-3 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center justify-center gap-1.5"
-              >
-                <HardHat className="w-3.5 h-3.5 text-brand-600" />
-                <span>Demo Contractor</span>
-              </button>
-            </div>
-          </div>
         </form>
       </div>
     </div>

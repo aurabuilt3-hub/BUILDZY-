@@ -194,21 +194,34 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             {/* Presentation quick role switcher */}
-            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2 flex-wrap">
               <span className="text-[11px] font-semibold text-slate-400">Quick Persona Switch:</span>
               <button
                 onClick={() => demoSignIn('customer')}
-                className="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition-colors"
+                className={`text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
+                  user.role === 'customer' ? 'bg-emerald-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
               >
-                <User className="w-3 h-3 text-slate-500" />
+                <User className="w-3 h-3" />
                 <span>Homeowner</span>
               </button>
               <button
                 onClick={() => demoSignIn('contractor')}
-                className="text-[11px] font-bold px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center gap-1 transition-colors"
+                className={`text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
+                  user.role === 'contractor' ? 'bg-brand-500 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
               >
-                <HardHat className="w-3 h-3 text-brand-600" />
+                <HardHat className="w-3 h-3" />
                 <span>Contractor</span>
+              </button>
+              <button
+                onClick={() => demoSignIn('admin')}
+                className={`text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
+                  user.role === 'admin' ? 'bg-purple-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
+              >
+                <ShieldCheck className="w-3 h-3" />
+                <span>Admin</span>
               </button>
             </div>
           </div>

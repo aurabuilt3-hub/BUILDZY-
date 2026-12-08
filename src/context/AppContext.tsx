@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import type { Professional, Project, Booking, ProjectFeedback } from '../types';
+import type { Professional, Project, Booking, ProjectFeedback, ProjectDelayNotification } from '../types';
 import { MOCK_PROFESSIONALS, MOCK_PROJECTS, MOCK_BOOKINGS } from '../data/mockData';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { authService } from '../services/authService';
@@ -28,15 +28,33 @@ export interface UserProfile {
 
 export interface DraftProjectPlan {
   title: string;
+  category?: string;
   type: string;
   builtUpArea: number;
   floorCount: number;
+  floorConfigLabel?: string;
+  floorAreas?: { floorName: string; areaSqFt: number }[];
+  hasBasement?: boolean;
+  complexity?: 'Standard' | 'Moderate' | 'High';
+  cityId?: string;
+  cityName?: string;
+  state?: string;
+  locality?: string;
+  pinCode?: string;
   location: string;
+  customDescription?: string;
+  selectedWorkItems?: string[];
+  editableScopeItems?: string[];
+  materialPreferences?: string;
   timelineMonths: number;
-  tier: 'Budget-friendly' | 'Balanced' | 'Premium';
+  estimatedDurationDays?: number;
+  estimatedStartDate?: string;
+  targetCompletionDate?: string;
+  tier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury';
   estimatedBudget: number;
   budgetRangeMin: number;
   budgetRangeMax: number;
+  isConfirmed?: boolean;
 }
 
 interface AppContextType {
@@ -55,10 +73,12 @@ interface AppContextType {
   updateMilestoneStatus: (projectId: string, milestoneId: string, status: 'Upcoming' | 'In Progress' | 'Completed') => void;
   updateMaterialStatus: (projectId: string, materialId: string, status: 'Requisitioned' | 'Ordered' | 'Delivered' | 'Installed') => void;
   addProjectFeedback: (projectId: string, feedback: Omit<ProjectFeedback, 'id' | 'createdAt'>) => void;
+  addProjectDelay: (projectId: string, delay: Omit<ProjectDelayNotification, 'id' | 'createdAt' | 'acknowledged'>) => void;
+  acknowledgeProjectDelay: (projectId: string, delayId: string) => void;
   draftPlan: DraftProjectPlan | null;
   setDraftPlan: (plan: DraftProjectPlan | null) => void;
-  selectedTier: 'Budget-friendly' | 'Balanced' | 'Premium';
-  setSelectedTier: (tier: 'Budget-friendly' | 'Balanced' | 'Premium') => void;
+  selectedTier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury';
+  setSelectedTier: (tier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury') => void;
   toasts: ToastState[];
   showToast: (message: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
   removeToast: (id: string) => void;
@@ -76,9 +96,9 @@ interface AppContextType {
   openAuthModal: (tab?: 'signin' | 'signup') => void;
   closeAuthModal: () => void;
   signIn: (email: string, password: string) => Promise<{ success: boolean; error?: string }>;
-  signUp: (email: string, password: string, fullName: string, role?: 'customer' | 'contractor') => Promise<{ success: boolean; error?: string }>;
+  signUp: (email: string, password: string, fullName: string, role?: 'customer' | 'contractor' | 'worker' | 'admin') => Promise<{ success: boolean; error?: string }>;
   signOut: () => Promise<void>;
-  demoSignIn: (role?: 'customer' | 'contractor') => Promise<void>;
+  demoSignIn: (role?: 'customer' | 'contractor' | 'admin') => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -141,10 +161,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
 
-  const [selectedTier, setSelectedTierState] = useState<'Budget-friendly' | 'Balanced' | 'Premium'>(() => {
+  const [selectedTier, setSelectedTierState] = useState<'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury'>(() => {
     try {
       const saved = localStorage.getItem(LS_TIER_KEY);
-      if (saved === 'Budget-friendly' || saved === 'Balanced' || saved === 'Premium') {
+      if (saved === 'Budget-friendly' || saved === 'Balanced' || saved === 'Premium' || saved === 'Luxury') {
         return saved;
       }
       return 'Balanced';
@@ -341,7 +361,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [draftPlan]);
 
-  const setSelectedTier = (tier: 'Budget-friendly' | 'Balanced' | 'Premium') => {
+  const setSelectedTier = (tier: 'Budget-friendly' | 'Balanced' | 'Premium' | 'Luxury') => {
     setSelectedTierState(tier);
   };
 
@@ -381,7 +401,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     email: string, 
     password: string, 
     fullName: string, 
-    role: 'customer' | 'contractor' = 'customer'
+    role: 'customer' | 'contractor' | 'worker' | 'admin' = 'customer'
   ): Promise<{ success: boolean; error?: string }> => {
     if (!isSupabaseConfigured) {
       setIsAuthenticated(true);
@@ -419,7 +439,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
    * Explicitly disengages any real Supabase session and clears user.id so
    * the demo persona can NEVER impersonate or write to real database tables!
    */
-  const demoSignIn = async (role: 'customer' | 'contractor' = 'customer') => {
+  const demoSignIn = async (role: 'customer' | 'contractor' | 'admin' = 'customer') => {
     if (isSupabaseConfigured && isAuthenticated) {
       await authService.signOut();
     }
@@ -430,20 +450,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (role === 'contractor') {
       setUserState({
         id: undefined, // Explicitly undefined to disallow database sync
-        name: 'Marcus Vance',
-        email: 'marcus@apexinfra.com',
-        phone: '+1 (555) 782-9901',
-        address: '88 Builders Plaza, Industrial Way',
-        city: 'San Francisco, CA',
-        avatar: 'https://images.unsplash.com/photo-1541888946425-d0fbb18615f8?w=300&auto=format&fit=crop&q=80',
+        name: 'Rajesh Sharma',
+        email: 'rajesh@apexheritagebuilders.com',
+        phone: '+91 98201 44521',
+        address: 'Unit 402, Trade Link Hub, Lower Parel',
+        city: 'Mumbai, Maharashtra',
+        avatar: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=300&auto=format&fit=crop&q=80',
         projectsCount: 14,
         bookingsCount: 22,
         role: 'contractor',
       });
-      showToast('Switched to Demo Contractor (Marcus Vance - Simulated Showcase)', 'success');
+      showToast('Switched to Demo Contractor (Rajesh Sharma - Apex Heritage Builders)', 'success');
+    } else if (role === 'admin') {
+      setUserState({
+        id: undefined,
+        name: 'Priya Sundaram',
+        email: 'priya.sundaram@buildzy.in',
+        phone: '+91 98450 12345',
+        address: 'Buildzy Tech HQ, Outer Ring Road',
+        city: 'Bengaluru, Karnataka',
+        avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=300&auto=format&fit=crop&q=80',
+        projectsCount: 42,
+        bookingsCount: 180,
+        role: 'admin',
+      });
+      showToast('Switched to Demo Admin (Priya Sundaram - Platform Administrator)', 'success');
     } else {
       setUserState(DEFAULT_DEMO_USER);
-      showToast('Switched to Demo Homeowner (Alexander Reed - Simulated Showcase)', 'success');
+      showToast('Switched to Demo Homeowner (Vikram Malhotra - Mumbai)', 'success');
     }
   };
 
@@ -718,6 +752,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const addProjectDelay = (
+    projectId: string,
+    delayData: Omit<ProjectDelayNotification, 'id' | 'createdAt' | 'acknowledged'>
+  ) => {
+    // Enforce authorization boundary: only contractor or admin may log delay updates
+    if (user.role !== 'contractor' && user.role !== 'admin') {
+      showToast('Only assigned contractors or platform administrators may report schedule delays.', 'error');
+      return;
+    }
+
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, '0');
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const yyyy = now.getFullYear();
+
+    const newDelay: ProjectDelayNotification = {
+      ...delayData,
+      id: `dly-${Date.now()}`,
+      createdAt: `${dd}/${mm}/${yyyy}`,
+      acknowledged: false,
+    };
+
+    setProjects((prev) =>
+      prev.map((proj) => {
+        if (proj.id !== projectId) return proj;
+        const existingDelays = proj.delayNotifications || [];
+        return {
+          ...proj,
+          delayNotifications: [newDelay, ...existingDelays],
+          estimatedCompletion: `${delayData.revisedExpectedDate} (Revised Indicative)`,
+          estimatedDurationDays: (proj.estimatedDurationDays || 180) + Math.max(0, delayData.delayDays),
+        };
+      })
+    );
+
+    showToast(`Delay notification logged for "${delayData.milestoneTitle}" and customer schedule updated.`, 'warning');
+  };
+
+  const acknowledgeProjectDelay = (projectId: string, delayId: string) => {
+    setProjects((prev) =>
+      prev.map((proj) => {
+        if (proj.id !== projectId) return proj;
+        return {
+          ...proj,
+          delayNotifications: (proj.delayNotifications || []).map((d) =>
+            d.id === delayId ? { ...d, acknowledged: true } : d
+          ),
+        };
+      })
+    );
+    showToast('Revised project schedule reviewed and acknowledged.', 'info');
+  };
+
   const updateUser = (updates: Partial<UserProfile>) => {
     const prevUser = user;
     setUserState((prev) => ({ ...prev, ...updates }));
@@ -775,6 +862,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateMilestoneStatus,
         updateMaterialStatus,
         addProjectFeedback,
+        addProjectDelay,
+        acknowledgeProjectDelay,
         draftPlan,
         setDraftPlan,
         selectedTier,

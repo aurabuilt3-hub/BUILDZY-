@@ -1,7 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import { calculateConstructionEstimate } from '../lib/pricing/pricingEngine';
-import { calculateMaterialQuantities } from '../lib/pricing/quantityCalculator';
-import { calculateCriticalPathSchedule, recalculateScheduleWithDelays } from '../lib/pricing/schedulingEngine';
+import { 
+  calculateMaterialQuantities,
+  calculateFlooringQuantity,
+  calculatePaintingQuantity,
+  calculateBrickworkQuantity,
+  calculateConcreteQuantity,
+  calculateStructuralSteelQuantity
+} from '../lib/pricing/quantityCalculator';
+import { 
+  calculateCriticalPathSchedule, 
+  recalculateScheduleWithDelays, 
+  generateCategoryMilestones, 
+  formatIndianDateDDMMYYYY 
+} from '../lib/pricing/schedulingEngine';
 import { aiEstimationService } from '../lib/pricing/aiEstimationService';
 
 describe('Pricing Engine & Unit Calculations', () => {
@@ -94,5 +106,107 @@ describe('AI Estimation Service Deterministic Authority', () => {
     expect(fullEstimate.materialQuantities.builtUpAreaSqFt).toBe(2400);
     expect(fullEstimate.scheduleForecast.totalMonthsEstimate).toBeGreaterThan(6);
     expect(fullEstimate.aiExplanation).toContain('indicative budget benchmark');
+  });
+});
+
+describe('Work-Category Quantity Calculators (CPWD Calibrated)', () => {
+  it('calculates flooring quantity with tiles, boxes, bedding mortar and skirting', () => {
+    const flooring = calculateFlooringQuantity(1000, 2, 2, 8, true);
+    expect(flooring.carpetAreaSqFt).toBe(1000);
+    expect(flooring.totalFlooringSqFtWithWaste).toBeGreaterThan(1000);
+    expect(flooring.tilePieces).toBeGreaterThan(250);
+    expect(flooring.boxesCount).toBeGreaterThan(60);
+    expect(flooring.beddingCementBags).toBeGreaterThan(30);
+    expect(flooring.warning).toBeDefined();
+  });
+
+  it('calculates painting requirements with primer, putty and emulsion liters', () => {
+    const paint = calculatePaintingQuantity(1000, 10, 2, true, true);
+    expect(paint.effectiveWallCeilingSqFt).toBeGreaterThanOrEqual(3000);
+    expect(paint.primerLiters).toBeGreaterThan(15);
+    expect(paint.puttyKg).toBeGreaterThan(150);
+    expect(paint.emulsionLiters).toBeGreaterThan(20);
+  });
+
+  it('calculates brickwork and mortar for 9-inch load-bearing wall', () => {
+    const bricks = calculateBrickworkQuantity(30, 10, 9, 'red_clay', 40); // 30x10ft wall with 40sqft opening
+    expect(bricks.grossAreaSqFt).toBe(300);
+    expect(bricks.netAreaSqFt).toBe(260);
+    expect(bricks.brickCount).toBeGreaterThan(2000);
+    expect(bricks.mortarCementBags).toBeGreaterThan(15);
+    expect(bricks.mortarSandCft).toBeGreaterThan(70);
+  });
+
+  it('calculates concrete mix dry batching per IS 456-2000', () => {
+    const concrete = calculateConcreteQuantity(10, 'cum', 'M20');
+    expect(concrete.volumeCubicMeters).toBe(10);
+    expect(concrete.cementBags).toBeGreaterThanOrEqual(80);
+    expect(concrete.sandCft).toBeGreaterThan(140);
+    expect(concrete.aggregateCft).toBeGreaterThan(280);
+    expect(concrete.warning).toContain('CRITICAL');
+  });
+
+  it('calculates structural steel detailing ratio with mandatory safety warning', () => {
+    const steel = calculateStructuralSteelQuantity(2000, 'residential_g1');
+    expect(steel.totalSteelKg).toBeGreaterThan(7000);
+    expect(steel.totalSteelTonnes).toBeGreaterThan(7);
+    expect(steel.diameterDistribution.length).toBe(5);
+    expect(steel.warning).toContain('MANDATORY SAFETY NOTICE');
+  });
+});
+
+describe('India Location, Dynamic Duration & Category Milestones', () => {
+  it('supports Visakhapatnam (Andhra Pradesh) regional cost calibration', () => {
+    const vizagEst = calculateConstructionEstimate(2400, 'Standard', 'visakhapatnam', 'New Home Construction');
+    expect(vizagEst.city.name).toBe('Visakhapatnam');
+    expect(vizagEst.city.state).toBe('Andhra Pradesh');
+    expect(vizagEst.totalEstimatedCostINR).toBeGreaterThan(4000000);
+  });
+
+  it('recalculates dynamic duration across area, floors, category, and quality', () => {
+    const smallGround = calculateCriticalPathSchedule(1000, {
+      category: 'New Home Construction',
+      floorCount: 1,
+      hasBasement: false,
+      complexity: 'Standard',
+      tier: 'Balanced',
+    });
+
+    const largeGPlus2 = calculateCriticalPathSchedule(3000, {
+      category: 'New Home Construction',
+      floorCount: 3,
+      hasBasement: false,
+      complexity: 'High',
+      tier: 'Premium',
+      additionalWorkCount: 3,
+    });
+
+    const kitchenOnly = calculateCriticalPathSchedule(250, {
+      category: 'Kitchen Renovation',
+      floorCount: 1,
+    });
+
+    expect(largeGPlus2.totalCalendarDays).toBeGreaterThan(smallGround.totalCalendarDays);
+    expect(kitchenOnly.totalCalendarDays).toBeLessThan(smallGround.totalCalendarDays);
+    expect(largeGPlus2.estimatedStartDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    expect(largeGPlus2.targetCompletionDate).toMatch(/^\d{2}\/\d{2}\/\d{4}$/);
+    expect(largeGPlus2.indicativeDisclaimer).toContain('not a guaranteed deadline');
+  });
+
+  it('generates 13 construction stages for New Home Construction and 5 stages for Kitchen Renovation', () => {
+    const newHomeMilestones = generateCategoryMilestones('New Home Construction', 5000000, 240);
+    expect(newHomeMilestones.length).toBe(13);
+    expect(newHomeMilestones.reduce((s, m) => s + m.percentage, 0)).toBe(100);
+    expect(newHomeMilestones[0].title).toBe('Site Preparation');
+    expect(newHomeMilestones[12].title).toBe('Handover');
+
+    const kitchenMilestones = generateCategoryMilestones('Kitchen Renovation', 450000, 35);
+    expect(kitchenMilestones.length).toBe(5);
+    expect(kitchenMilestones.reduce((s, m) => s + m.percentage, 0)).toBe(100);
+  });
+
+  it('formats dates cleanly in Indian DD/MM/YYYY format', () => {
+    const d = new Date(2026, 11, 8); // 08 Dec 2026
+    expect(formatIndianDateDDMMYYYY(d)).toBe('08/12/2026');
   });
 });

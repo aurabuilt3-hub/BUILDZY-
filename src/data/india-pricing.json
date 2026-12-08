@@ -190,7 +190,18 @@
       "regionTier": "Tier 2",
       "labourMultiplier": 0.96,
       "materialMultiplier": 0.98,
-      "overallMultiplier": 0.97
+      "overallMultiplier": 0.97,
+      "popular": true
+    },
+    {
+      "id": "vijayawada",
+      "name": "Vijayawada",
+      "state": "Andhra Pradesh",
+      "regionTier": "Tier 2",
+      "labourMultiplier": 0.95,
+      "materialMultiplier": 0.98,
+      "overallMultiplier": 0.96,
+      "popular": true
     },
     {
       "id": "vadodara",
@@ -296,11 +307,15 @@
     {
       "tier": "Basic",
       "name": "Basic / Essential Standard",
+      "displayLabel": "Basic",
       "tagline": "Cost-effective, structurally sound construction using dependable standard materials.",
       "baseRatePerSqFt": 1550,
       "idealFor": "Budget homes, rental floors, farm storeys & cost-optimized residential builds.",
       "specifications": {
-        "structure": "Standard RCC frame (M20 grade), standard country bricks or solid concrete blocks",
+        "structure": "Standard RCC frame (M20 mix), standard shallow footings, 14-day curing",
+        "cement": "UltraTech / ACC PPC Grade 43/53 (50kg bags)",
+        "steel": "Kamdhenu / Jindal Panther Fe-500D ISI TMT Rebar",
+        "brickBlock": "Standard kiln-fired country bricks / 6\" solid blocks in 1:6 cement mortar",
         "flooring": "Vitrified tiles up to ₹50/sq.ft (600x600mm) or ceramic flooring",
         "doorsWindows": "Sal wood frame with flush doors, standard powder-coated aluminum sliding windows",
         "electrical": "Concealed ISI copper wiring (Anchor / Polycab) with standard modular switches",
@@ -308,61 +323,92 @@
         "painting": "Tractor emulsion interior (2 coats over putty), Ace exterior weather-proof finish",
         "kitchen": "Polished granite counter (18mm) with stainless steel sink & ceramic tiles up to 2 ft"
       },
+      "labourInclusions": "Standard mason crew, curing workers, basic civil & site supervision",
+      "exclusions": [
+        "Municipal plan sanction scrutiny fees & EB transformer deposits",
+        "Borewell drilling, compound wall & decorative false ceiling / modular woodwork"
+      ],
       "sampleBrands": ["UltraTech Cement", "Kamdhenu Steel", "Cera", "Anchor", "Asian Paints Tractor"],
       "warrantyYears": 5
     },
     {
       "tier": "Standard",
       "name": "Standard / Balanced Living",
+      "displayLabel": "Standard",
       "tagline": "The sweet spot of modern durability, branded fittings, and contemporary design.",
       "baseRatePerSqFt": 2150,
       "idealFor": "Modern family villas, independent duplexes & long-term personal living homes.",
       "specifications": {
-        "structure": "Fe-500D / 550D TMT steel with M25 mix design, red clay table-molded bricks / AAC blocks",
-        "flooring": "Premium double-charged vitrified tiles up to ₹85/sq.ft (800x800mm or 600x1200mm)",
+        "structure": "Seismic Zone-III M25 design mix RCC frame, chicken-mesh joint reinforcement",
+        "cement": "UltraTech Super / Ambuja OPC 53 (RCC) & PPC Super (Masonry)",
+        "steel": "Tata Tiscon / JSW Neosteel Fe-500D Primary Billet TMT Rebar",
+        "brickBlock": "Table-molded Class-A kiln bricks or 6\" AAC lightweight thermal blocks",
+        "flooring": "Premium double-charged vitrified tiles up to ₹85/sq.ft (800x800mm / 600x1200mm)",
         "doorsWindows": "Teak wood main door frame with veneered shutter, UPVC casement windows with mesh",
-        "electrical": "Fire-retardant Havells / Finolex wiring, Legrand / Schneider modular switches",
-        "plumbingSanitary": "Astral CPVC, Jaquar / Hindware contemporary quarter-turn CP fittings and wall-hung EWCs",
-        "painting": "Asian Paints Apcolite / Royale Luxury emulsion, Apex Ultima exterior anti-algal finish",
+        "electrical": "Fire-retardant Havells / Finolex FR-LSH wiring, Legrand / Schneider modular switches",
+        "plumbingSanitary": "Astral CPVC, Jaquar / Hindware contemporary quarter-turn CP fittings & wall-hung EWCs",
+        "painting": "Asian Paints Apcolite / Royale Luxury emulsion (2 coats putty), Apex Ultima exterior",
         "kitchen": "Black galaxy granite slab, Carysil quartz / Franke sink, 4ft designer wall dado"
       },
+      "labourInclusions": "Skilled civil crew, licensed MEP electricians/plumbers, dedicated site supervisor & ultrasonic pressure tests",
+      "exclusions": [
+        "Municipal development charges & electricity board meter deposit",
+        "Modular kitchen carcase woodwork, chandeliers & landscaping"
+      ],
       "sampleBrands": ["Tata Tiscon", "UltraTech Super", "Jaquar", "Legrand", "Asian Paints Royale", "Kajaria"],
       "warrantyYears": 10
     },
     {
       "tier": "Premium",
       "name": "Premium / Executive Luxury",
-      "tagline": "High-end architectural finishes, smart home provisions, and designer finishes.",
+      "displayLabel": "Premium",
+      "tagline": "High-end architectural finishes, smart home provisions, and designer fittings.",
       "baseRatePerSqFt": 3150,
       "idealFor": "Luxury villas, premium duplex residences & modern architect-curated homes.",
       "specifications": {
-        "structure": "Fe-550D primary steel (Tata Tiscon / JSW Neosteel) with ready-mix concrete M25/M30",
-        "flooring": "Large format glazed vitrified tiles up to ₹140/sq.ft (800x1600mm) or Italian composite marble",
-        "doorsWindows": "Complete seasoned teak wood frames & designer doors, Fenesta / Schuco acoustic UPVC systems",
-        "electrical": "Smart home automated conduit wiring, Schneider Zencelo / Crabtree automation-ready switches",
-        "plumbingSanitary": "Kohler / Grohe thermostatic diverters, concealed wall tanks, premium vanity counters",
-        "painting": "Asian Paints Royale Aspira / PU paint finish on woodwork, Silicon-based weather armor exterior",
-        "kitchen": "Engineered quartz / nano-white countertop with chimney ducting and soft-close modular provisions"
+        "structure": "Heavy-duty M25/M30 Ready-Mix Concrete, crystal damp-proof waterproofing across slabs",
+        "cement": "UltraTech WeatherPro / ACC Concrete+ Sulphate-Resistant 53 Grade",
+        "steel": "Tata Tiscon Superlinks Fe-550D / CRS Coastal Corrosion-Resistant Primary Steel",
+        "brickBlock": "Precision-cut Autoclaved Aerated Concrete (AAC) blocks with polymer thin-bed adhesive",
+        "flooring": "Large-format glazed vitrified slabs up to ₹140/sq.ft (800x1600mm) or composite marble with epoxy joints",
+        "doorsWindows": "Complete seasoned teak frames & designer doors, Fenesta / Schuco acoustic UPVC systems",
+        "electrical": "Smart-home automated FR-LSH conduits, Schneider Zencelo switches, VRV AC & EV 32A lines",
+        "plumbingSanitary": "Kohler / Grohe thermostatic diverters, concealed cisterns, hot-water recirculation line",
+        "painting": "Asian Paints Royale Aspira antibacterial luxury finish + PU wood polish & Apex Weather Armor",
+        "kitchen": "Engineered quartz / nano-white countertop with chimney ducting & soft-close utility points"
       },
+      "labourInclusions": "Full-time site civil engineer, master craftsman tiling/marble team, 7/28-day concrete cube testing & quality checklists",
+      "exclusions": [
+        "Town planning statutory fees & solar net-metering grid charges",
+        "Imported loose furniture, soft furnishings & garden gazebos"
+      ],
       "sampleBrands": ["Tata Tiscon Fe-550D", "ACC Concrete+", "Kohler", "Schneider Electric", "Asian Paints Aspira", "Fenesta"],
       "warrantyYears": 15
     },
     {
       "tier": "Luxury",
-      "name": "Ultra Luxury / Bespoke Estate",
-      "tagline": "Uncompromising bespoke craftsmanship, structural acoustics, and imported luxury finishes.",
+      "name": "Pro / Ultra Luxury Estate",
+      "displayLabel": "Pro / Ultra Luxury",
+      "tagline": "Uncompromising bespoke engineering, acoustic envelopes, automation & imported luxury.",
       "baseRatePerSqFt": 4500,
-      "idealFor": "Palatial bungalows, bespoke farmhouses & customized architectural masterworks.",
+      "idealFor": "Palatial bungalows, bespoke architectural villas & smart luxury estates.",
       "specifications": {
-        "structure": "Heavy seismic-resistant post-tensioned RCC, AAC thermal envelope, double insulation damp-proofing",
-        "flooring": "Imported Italian Botticino / Statuario marble or engineered oak hardwood flooring",
-        "doorsWindows": "Bespoke solid Burma teak doors, triple-glazed thermally-broken German aluminum systems",
-        "electrical": "Complete Lutron / KNX centralized home automation, dedicated solar micro-inverter wiring",
-        "plumbingSanitary": "Hansgrohe Axor / Toto sensor sanitary suites, pressurized multi-stage RO ring main",
-        "painting": "Stucco / lime plaster textured artisanal interiors, hydrophobic self-cleaning facade coatings",
-        "kitchen": "Full island imported German modular cabinetry provision with Dekton ultra-compact worktops"
+        "structure": "Seismic Zone high-ductility M30+ post-tensioned / flat slab RCC, 3-layer crystalline tanking",
+        "cement": "UltraTech WeatherPro 53 Grade + specialized waterproofing admixtures",
+        "steel": "100% Virgin Fe-550D CRS Steel (Tata Tiscon / JSW) with third-party tensile lab verification",
+        "brickBlock": "Double-skin thermal AAC acoustic envelope with exterior thermal insulation plaster",
+        "flooring": "Imported Italian Botticino / Statuario marble up to ₹300/sq.ft or engineered oak hardwood",
+        "doorsWindows": "Solid Burma teak 8ft architectural doors, triple-glazed thermally-broken German Schuco aluminum",
+        "electrical": "Lutron / KNX centralized automation bus, scene lighting, solar micro-inverter & 3-phase backup prep",
+        "plumbingSanitary": "Hansgrohe Axor / Toto sensor sanitary suites, hydro-pneumatic pressurized manifold piping",
+        "painting": "Stucco / artisanal lime-plaster interiors & hydrophobic self-cleaning silicone facade systems",
+        "kitchen": "Island preparation infrastructure, concealed appliance bays, Dekton ultra-compact worktop provision"
       },
-      "sampleBrands": ["JSW Neosteel", "UltraTech WeatherPro", "Toto", "Lutron", "Hansgrohe", "Schuco"],
+      "labourInclusions": "Dedicated Principal Site Engineer + MEP Coordinator, artisan marble polishing crew & biometric project audits",
+      "exclusions": [
+        "Municipal scrutiny charges, luxury art curation, loose European cabinetry & swimming pool heat plant"
+      ],
+      "sampleBrands": ["JSW Neosteel CRS", "UltraTech WeatherPro", "Toto", "Lutron", "Hansgrohe", "Schuco"],
       "warrantyYears": 20
     }
   ],
